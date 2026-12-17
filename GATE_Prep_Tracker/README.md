@@ -22,3 +22,6 @@ GATE Mechanical Engineering 2028 preparation tracker for Harshavardhan Roy, buil
 - `GATE-ME-2028-preparation-structure.md` - full preparation structure: exam pattern, subject priorities, phased plan, weekly templates, study loop, milestones and admin timeline.
 
 Note: the live tracker app runs in Muse and stores its data there; this folder saves its structure and documentation in GitHub.
+
+## Runnable app
+`index.html` is a standalone runnable version of the tracker: open it in any browser, or serve the folder with `python3 -m http.server` and visit `http://localhost:8000`. It includes the exam countdown, 12 subjects with topic checklists, study-session logging with PYQ accuracy, mock-test recording, and an error log. Data is saved in the browser's localStorage on that device.

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GATE Prep Tracker — ME 2028</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--green:#4ade80;--red:#f87171}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:20px;text-align:center}h1{margin:0;font-size:1.6rem}header p{color:var(--muted);margin:6px 0 0}
+main{max-width:900px;margin:0 auto;padding:0 16px 40px;display:grid;gap:16px}
+.card{background:var(--card);border-radius:14px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{text-align:center}.stat b{display:block;font-size:1.8rem;color:var(--accent)}.stat span{color:var(--muted);font-size:.85rem}
+h2{margin:0 0 12px;font-size:1.1rem}
+.subject{border-top:1px solid #334155;padding:10px 0}.subject:first-of-type{border-top:none}
+.subject-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.bar{height:8px;background:#334155;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.topics{display:none;padding-left:6px}.topics.open{display:block}
+.topics label{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--muted);cursor:pointer}
+.topics input{accent-color:var(--green);width:16px;height:16px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+input,select,button{padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:var(--text);font-size:.95rem}
+button{background:var(--accent);color:#082f49;font-weight:700;border:none;cursor:pointer}
+ul{list-style:none;margin:12px 0 0;padding:0}li{padding:8px 0;border-top:1px solid #334155;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+li small{color:var(--muted)} .del{background:none;color:var(--red);padding:0 4px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎯 GATE Prep Tracker</h1>
+<p>Mechanical Engineering · GATE 2028 · Royyyy</p>
+</header>
+<main>
+<section class="card grid">
+<div class="stat"><b id="days">–</b><span>days to Feb 2028</span></div>
+<div class="stat"><b id="progress">0%</b><span>topics done</span></div>
+<div class="stat"><b id="hours">0</b><span>study hours</span></div>
+<div class="stat"><b id="pyq">0</b><span>PYQs solved</span></div>
+<div class="stat"><b id="accuracy">–</b><span>PYQ accuracy</span></div>
+</section>
+
+<section class="card">
+<h2>📚 Subjects &amp; Topics <small style="color:var(--muted)">(tap a subject, tick topics as you finish)</small></h2>
+<div id="subjects"></div>
+</section>
+
+<section class="card">
+<h2>⏱️ Log a Study Session</h2>
+<form id="sessionForm">
+<input type="date" id="sDate" required>
+<select id="sSubject"></select>
+<input type="number" id="sHours" placeholder="Hours" min="0.1" step="0.1" required>
+<input type="number" id="sPyq" placeholder="PYQs attempted" min="0">
+<input type="number" id="sCorrect" placeholder="PYQs correct" min="0">
+<button type="submit">Add Session</button>
+</form>
+<ul id="sessions"></ul>
+</section>
+
+<section class="card">
+<h2>📝 Mock Tests</h2>
+<form id="mockForm">
+<input type="date" id="mDate" required>
+<select id="mType"><option>Subject Mock</option><option>Part Mock</option><option>Full Mock</option></select>
+<input type="number" id="mScore" placeholder="Score / 100" min="0" max="100" step="0.1" required>
+<button type="submit">Add Mock</button>
+</form>
+<ul id="mocks"></ul>
+</section>
+
+<section class="card">
+<h2>🐞 Error Log</h2>
+<form id="errorForm">
+<input type="text" id="eTopic" placeholder="Topic" required>
+<select id="eCause"><option>Concept gap</option><option>Formula recall</option><option>Calculation slip</option><option>Reading mistake</option><option>Time pressure</option></select>
+<input type="text" id="eNote" placeholder="What to fix">
+<button type="submit">Add Error</button>
+</form>
+<ul id="errors"></ul>
+</section>
+</main>
+
+<script>
+const SUBJECTS={
+"Engineering Mathematics":["Linear Algebra","Calculus","Differential Equations","Probability & Statistics","Numerical Methods","Complex Variables"],
+"General Aptitude":["Verbal Ability","Numerical Ability","Reasoning","Data Interpretation"],
+"Thermodynamics":["Basic Concepts & Laws","Entropy","Power Cycles","Refrigeration","Psychrometrics","IC Engines","Steam & Gas Turbines"],
+"Fluid Mechanics":["Fluid Properties","Fluid Statics","Kinematics & Dynamics","Viscous Flow","Boundary Layer","Turbomachinery","Open Channel Flow"],
+"Heat Transfer":["Conduction","Convection","Radiation","Heat Exchangers","Boiling & Condensation"],
+"Strength of Materials":["Stress & Strain","Bending & Shear","Torsion","Columns","Pressure Vessels","Deflection"],
+"Theory of Machines":["Mechanisms","Gears","Cams","Flywheel & Governors","Vibrations","Balancing"],
+"Machine Design":["Design Against Static Load","Fatigue","Shafts & Keys","Bearings","Bolted & Welded Joints","Brakes & Clutches"],
+"Manufacturing":["Casting","Forming","Machining & Tool Geometry","Welding","Metrology & Inspection","CNC & Automation","Industrial Engineering"],
+"Engineering Mechanics":["Statics","Dynamics","Friction","Centre of Mass & Moment of Inertia"],
+"Materials Science":["Crystal Structure","Phase Diagrams","Heat Treatment","Mechanical Properties","Polymers & Composites"],
+"Power Plant & Energy":["Steam Power Plant","Gas Turbine Plant","Nuclear Basics","Renewable Energy"]
+};
+const KEY="gate-prep-tracker-v1";
+let state=JSON.parse(localStorage.getItem(KEY)||"{}");
+state.done=state.done||{};state.sessions=state.sessions||[];state.mocks=state.mocks||[];state.errors=state.errors||[];
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+$("sDate").value=today;$("mDate").value=today;
+$("sSubject").innerHTML=Object.keys(SUBJECTS).map(s=>`<option>${s}</option>`).join("");
+
+function render(){
+ const exam=new Date("2028-02-01T00:00:00");
+ $("days").textContent=Math.max(0,Math.ceil((exam-new Date())/864e5));
+ let total=0,done=0;
+ $("subjects").innerHTML=Object.entries(SUBJECTS).map(([sub,topics])=>{
+  const d=topics.filter(t=>state.done[sub+"|"+t]).length;total+=topics.length;done+=d;
+  const pct=Math.round(d/topics.length*100);
+  return `<div class="subject"><div class="subject-head" onclick="this.nextElementSibling.nextElementSibling.classList.toggle('open')"><strong>${sub}</strong><span>${d}/${topics.length} · ${pct}%</span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="topics">${topics.map(t=>`<label><input type="checkbox" ${state.done[sub+"|"+t]?"checked":""} onchange="toggleTopic('${sub.replace(/'/g,"\\'")}','${t.replace(/'/g,"\\'")}',this.checked)">${t}</label>`).join("")}</div></div>`;
+ }).join("");
+ $("progress").textContent=(total?Math.round(done/total*100):0)+"%";
+ const hrs=state.sessions.reduce((a,s)=>a+ +s.hours,0);
+ const pyq=state.sessions.reduce((a,s)=>a+ +s.pyq,0);
+ const cor=state.sessions.reduce((a,s)=>a+ +s.correct,0);
+ $("hours").textContent=hrs.toFixed(1);$("pyq").textContent=pyq;
+ $("accuracy").textContent=pyq?Math.round(cor/pyq*100)+"%":"–";
+ $("sessions").innerHTML=state.sessions.slice().reverse().map((s,i)=>`<li><span>${s.date} · ${s.subject}</span><small>${s.hours}h · PYQ ${s.correct}/${s.pyq}</small><button class="del" onclick="delItem('sessions',${state.sessions.length-1-i})">✕</button></li>`).join("");
+ $("mocks").innerHTML=state.mocks.slice().reverse().map((m,i)=>`<li><span>${m.date} · ${m.type}</span><small><strong>${m.score}/100</strong></small><button class="del" onclick="delItem('mocks',${state.mocks.length-1-i})">✕</button></li>`).join("");
+ $("errors").innerHTML=state.errors.slice().reverse().map((e,i)=>`<li><span>${e.topic} <small>(${e.cause})</small></span><small>${e.note||""}</small><button class="del" onclick="delItem('errors',${state.errors.length-1-i})">✕</button></li>`).join("");
+}
+function toggleTopic(sub,topic,val){state.done[sub+"|"+topic]=val;save();render();}
+function delItem(kind,idx){state[kind].splice(idx,1);save();render();}
+$("sessionForm").onsubmit=e=>{e.preventDefault();state.sessions.push({date:$("sDate").value,subject:$("sSubject").value,hours:$("sHours").value,pyq:$("sPyq").value||0,correct:$("sCorrect").value||0});save();render();e.target.reset();$("sDate").value=today;};
+$("mockForm").onsubmit=e=>{e.preventDefault();state.mocks.push({date:$("mDate").value,type:$("mType").value,score:$("mScore").value});save();render();e.target.reset();$("mDate").value=today;};
+$("errorForm").onsubmit=e=>{e.preventDefault();state.errors.push({topic:$("eTopic").value,cause:$("eCause").value,note:$("eNote").value});save();render();e.target.reset();};
+render();
+</script>
+</body>
+</html>
