@@ -5,133 +5,542 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GATE Prep Tracker — ME 2028</title>
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--green:#4ade80;--red:#f87171}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-header{padding:20px;text-align:center}h1{margin:0;font-size:1.6rem}header p{color:var(--muted);margin:6px 0 0}
-main{max-width:900px;margin:0 auto;padding:0 16px 40px;display:grid;gap:16px}
-.card{background:var(--card);border-radius:14px;padding:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{text-align:center}.stat b{display:block;font-size:1.8rem;color:var(--accent)}.stat span{color:var(--muted);font-size:.85rem}
-h2{margin:0 0 12px;font-size:1.1rem}
-.subject{border-top:1px solid #334155;padding:10px 0}.subject:first-of-type{border-top:none}
-.subject-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.bar{height:8px;background:#334155;border-radius:99px;overflow:hidden;margin:8px 0}
-.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
-.topics{display:none;padding-left:6px}.topics.open{display:block}
-.topics label{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--muted);cursor:pointer}
-.topics input{accent-color:var(--green);width:16px;height:16px}
+:root{--bg:#0f172a;--card:#1e293b;--card2:#0b1220;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--border:#334155}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+header{padding:20px 16px 12px;text-align:center}
+h1{margin:0;font-size:1.6rem}
+header p{color:var(--muted);margin:6px 0 0;font-size:.95rem}
+main{max-width:940px;margin:0 auto;padding:0 16px 48px;display:grid;gap:16px}
+.card{background:var(--card);border-radius:14px;padding:16px;border:1px solid rgba(51,65,85,.6)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.65rem;color:var(--accent)}
+.stat span{color:var(--muted);font-size:.82rem}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h2{margin:0 0 12px;font-size:1.08rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2 small{color:var(--muted);font-weight:400;font-size:.82rem}
+.badge{font-size:.72rem;padding:2px 8px;border-radius:99px;background:#0f172a;color:var(--accent);border:1px solid var(--border);font-weight:600}
+.badge.t2{color:var(--amber)}
+.badge.t3{color:var(--green)}
+.badge.warn{color:var(--red);border-color:rgba(248,113,113,.4)}
+.subject-why{color:var(--muted);font-size:.8rem}
+.subject{border-top:1px solid var(--border);padding:10px 0}
+.subject:first-of-type{border-top:none}
+.subject-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:8px;user-select:none}
+.subject-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--green);transition:width .25s}
+.bar.pace i{background:var(--accent)}
+.topics{display:none;padding-left:6px}
+.topics.open{display:block}
+.topics label{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--muted);cursor:pointer;font-size:.93rem}
+.topics label.checked{color:var(--text)}
+.topics input{accent-color:var(--green);width:16px;height:16px;flex-shrink:0}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-input,select,button{padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:var(--text);font-size:.95rem}
+input,select,button{padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.92rem}
 button{background:var(--accent);color:#082f49;font-weight:700;border:none;cursor:pointer}
-ul{list-style:none;margin:12px 0 0;padding:0}li{padding:8px 0;border-top:1px solid #334155;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-li small{color:var(--muted)} .del{background:none;color:var(--red);padding:0 4px}
+button:hover{filter:brightness(1.06)}
+button.secondary{background:var(--bg);color:var(--text);border:1px solid var(--border);font-weight:600}
+button.small{padding:5px 10px;font-size:.8rem;border-radius:8px}
+button.del{background:none;color:var(--red);padding:2px 6px;border:none;font-size:.95rem}
+ul{list-style:none;margin:12px 0 0;padding:0}
+li{padding:8px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+li small{color:var(--muted)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.pill{background:var(--bg);color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:4px 10px;font-size:.8rem;cursor:pointer;font-weight:600}
+.pill.active{background:var(--accent);color:#082f49;border-color:var(--accent)}
+.chart-wrap{margin:12px 0 4px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px}
+.chart-wrap svg{width:100%;height:130px;display:block}
+.empty{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.error-msg{color:var(--red);font-size:.84rem;margin:8px 0 0;display:none}
+details summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::-webkit-details-marker{display:none}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.8rem;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 </style>
 </head>
 <body>
 <header>
-<h1>🎯 GATE Prep Tracker</h1>
-<p>Mechanical Engineering · GATE 2028 · Royyyy</p>
+  <h1>🎯 GATE Prep Tracker</h1>
+  <p>Mechanical Engineering · GATE 2028 · <span id="phaseLabel">Phase 0 — Setup</span></p>
 </header>
+
 <main>
-<section class="card grid">
-<div class="stat"><b id="days">–</b><span>days to Feb 2028</span></div>
-<div class="stat"><b id="progress">0%</b><span>topics done</span></div>
-<div class="stat"><b id="hours">0</b><span>study hours</span></div>
-<div class="stat"><b id="pyq">0</b><span>PYQs solved</span></div>
-<div class="stat"><b id="accuracy">–</b><span>PYQ accuracy</span></div>
-</section>
+  <section class="card">
+    <div class="grid">
+      <div class="stat"><b id="days">–</b><span id="daysLabel">days to exam</span></div>
+      <div class="stat"><b id="progress">0%</b><span id="topicsCount">0/0 topics</span></div>
+      <div class="stat"><b id="hours">0.0</b><span>total study hours</span></div>
+      <div class="stat"><b id="pyq">0</b><span>PYQs solved</span></div>
+      <div class="stat"><b id="accuracy">–</b><span>PYQ accuracy</span></div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="row-between" style="font-size:.86rem">
+        <span>This week's pace</span>
+        <span id="weeklyPaceText" style="color:var(--muted)">0.0 / 20h</span>
+      </div>
+      <div class="bar pace"><i id="weeklyPaceBar" style="width:0%"></i></div>
+    </div>
+  </section>
 
-<section class="card">
-<h2>📚 Subjects &amp; Topics <small style="color:var(--muted)">(tap a subject, tick topics as you finish)</small></h2>
-<div id="subjects"></div>
-</section>
+  <section class="card">
+    <h2>🔁 Spaced Revision Queue <small>(1 day · 1 week · 1 month)</small></h2>
+    <ul id="revisions"></ul>
+    <p id="revisionsEmpty" class="empty">No revisions due today. Complete topics below to schedule spaced revisions.</p>
+  </section>
 
-<section class="card">
-<h2>⏱️ Log a Study Session</h2>
-<form id="sessionForm">
-<input type="date" id="sDate" required>
-<select id="sSubject"></select>
-<input type="number" id="sHours" placeholder="Hours" min="0.1" step="0.1" required>
-<input type="number" id="sPyq" placeholder="PYQs attempted" min="0">
-<input type="number" id="sCorrect" placeholder="PYQs correct" min="0">
-<button type="submit">Add Session</button>
-</form>
-<ul id="sessions"></ul>
-</section>
+  <section class="card">
+    <h2>📚 Subjects &amp; Topics <small>(tap a subject to expand, tick topics as you finish)</small></h2>
+    <div id="subjects"></div>
+  </section>
 
-<section class="card">
-<h2>📝 Mock Tests</h2>
-<form id="mockForm">
-<input type="date" id="mDate" required>
-<select id="mType"><option>Subject Mock</option><option>Part Mock</option><option>Full Mock</option></select>
-<input type="number" id="mScore" placeholder="Score / 100" min="0" max="100" step="0.1" required>
-<button type="submit">Add Mock</button>
-</form>
-<ul id="mocks"></ul>
-</section>
+  <section class="card">
+    <h2>⏱️ Log a Study Session</h2>
+    <form id="sessionForm">
+      <input type="date" id="sDate" required>
+      <select id="sSubject"></select>
+      <input type="number" id="sHours" placeholder="Hours" min="0.1" step="0.1" required>
+      <input type="number" id="sPyq" placeholder="PYQs attempted" min="0">
+      <input type="number" id="sCorrect" placeholder="PYQs correct" min="0">
+      <button type="submit">Add Session</button>
+    </form>
+    <p id="sessionErr" class="error-msg">PYQs correct cannot exceed PYQs attempted.</p>
+    <ul id="sessions"></ul>
+  </section>
 
-<section class="card">
-<h2>🐞 Error Log</h2>
-<form id="errorForm">
-<input type="text" id="eTopic" placeholder="Topic" required>
-<select id="eCause"><option>Concept gap</option><option>Formula recall</option><option>Calculation slip</option><option>Reading mistake</option><option>Time pressure</option></select>
-<input type="text" id="eNote" placeholder="What to fix">
-<button type="submit">Add Error</button>
-</form>
-<ul id="errors"></ul>
-</section>
+  <section class="card">
+    <h2>📝 Mock Tests</h2>
+    <form id="mockForm">
+      <input type="date" id="mDate" required>
+      <select id="mType"><option>Subject Mock</option><option>Part Mock</option><option>Full Mock</option></select>
+      <input type="number" id="mScore" placeholder="Score / 100" min="0" max="100" step="0.1" required>
+      <button type="submit">Add Mock</button>
+    </form>
+    <div id="mockChart" class="chart-wrap" style="display:none"></div>
+    <ul id="mocks"></ul>
+  </section>
+
+  <section class="card">
+    <h2>🐞 Error Log</h2>
+    <div id="errorFilters" class="pills"></div>
+    <form id="errorForm">
+      <input type="text" id="eTopic" placeholder="Topic" required>
+      <select id="eCause">
+        <option>Concept gap</option>
+        <option>Formula recall</option>
+        <option>Calculation slip</option>
+        <option>Reading mistake</option>
+        <option>Time pressure</option>
+      </select>
+      <input type="text" id="eNote" placeholder="What to fix">
+      <button type="submit">Add Error</button>
+    </form>
+    <ul id="errors"></ul>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary><span>⚙️ Settings &amp; Backup</span><small style="color:var(--muted);font-weight:400">Exam date, weekly target, export/import</small></summary>
+      <div class="settings-grid">
+        <div class="field">
+          <label for="cfgExamDate">Exam date</label>
+          <input type="date" id="cfgExamDate">
+        </div>
+        <div class="field">
+          <label for="cfgStartDate">Prep start date</label>
+          <input type="date" id="cfgStartDate">
+        </div>
+        <div class="field">
+          <label for="cfgWeeklyTarget">Weekly target (hours)</label>
+          <input type="number" id="cfgWeeklyTarget" min="1" max="100" step="1">
+        </div>
+        <div class="field">
+          <label for="cfgPhase">Current phase</label>
+          <select id="cfgPhase">
+            <option>Phase 0 — Setup</option>
+            <option>Phase 1 — Concepts</option>
+            <option>Phase 2 — Consolidate</option>
+            <option>Phase 3 — Revision &amp; Tests</option>
+            <option>Phase 4 — Exam Mode</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary small" id="exportBtn">Export JSON Backup</button>
+        <button type="button" class="secondary small" id="importBtn">Import JSON Backup</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none">
+      </div>
+    </details>
+  </section>
 </main>
 
 <script>
-const SUBJECTS={
-"Engineering Mathematics":["Linear Algebra","Calculus","Differential Equations","Probability & Statistics","Numerical Methods","Complex Variables"],
-"General Aptitude":["Verbal Ability","Numerical Ability","Reasoning","Data Interpretation"],
-"Thermodynamics":["Basic Concepts & Laws","Entropy","Power Cycles","Refrigeration","Psychrometrics","IC Engines","Steam & Gas Turbines"],
-"Fluid Mechanics":["Fluid Properties","Fluid Statics","Kinematics & Dynamics","Viscous Flow","Boundary Layer","Turbomachinery","Open Channel Flow"],
-"Heat Transfer":["Conduction","Convection","Radiation","Heat Exchangers","Boiling & Condensation"],
-"Strength of Materials":["Stress & Strain","Bending & Shear","Torsion","Columns","Pressure Vessels","Deflection"],
-"Theory of Machines":["Mechanisms","Gears","Cams","Flywheel & Governors","Vibrations","Balancing"],
-"Machine Design":["Design Against Static Load","Fatigue","Shafts & Keys","Bearings","Bolted & Welded Joints","Brakes & Clutches"],
-"Manufacturing":["Casting","Forming","Machining & Tool Geometry","Welding","Metrology & Inspection","CNC & Automation","Industrial Engineering"],
-"Engineering Mechanics":["Statics","Dynamics","Friction","Centre of Mass & Moment of Inertia"],
-"Materials Science":["Crystal Structure","Phase Diagrams","Heat Treatment","Mechanical Properties","Polymers & Composites"],
-"Power Plant & Energy":["Steam Power Plant","Gas Turbine Plant","Nuclear Basics","Renewable Energy"]
-};
-const KEY="gate-prep-tracker-v1";
-let state=JSON.parse(localStorage.getItem(KEY)||"{}");
-state.done=state.done||{};state.sessions=state.sessions||[];state.mocks=state.mocks||[];state.errors=state.errors||[];
-const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
-const $=id=>document.getElementById(id);
-const today=new Date().toISOString().slice(0,10);
-$("sDate").value=today;$("mDate").value=today;
-$("sSubject").innerHTML=Object.keys(SUBJECTS).map(s=>`<option>${s}</option>`).join("");
+const SUBJECTS = [
+  // Tier 1: Foundation & Thermal Core
+  { name: "Engineering Mathematics", tier: 1, why: "Math toolkit for all subjects", topics: ["Linear Algebra", "Calculus", "Differential Equations", "Probability & Statistics", "Numerical Methods", "Complex Variables", "Laplace & Fourier Transforms"] },
+  { name: "General Aptitude", tier: 1, why: "Daily parallel practice · 15 marks", topics: ["Verbal Ability", "Numerical Ability", "Logical Reasoning", "Data Interpretation"] },
+  { name: "Thermodynamics", tier: 1, why: "Thermal base · laws & cycles", topics: ["Basic Concepts & First Law", "Second Law & Entropy", "Pure Substances & Properties", "Power Cycles (Otto/Diesel/Brayton/Rankine)", "Refrigeration & Air Conditioning", "Psychrometrics", "Combustion Basics"] },
+  { name: "Fluid Mechanics", tier: 1, why: "Flow & boundary layers · before Heat Transfer", topics: ["Fluid Properties & Statics", "Manometry & Buoyancy", "Kinematics & Bernoulli", "Flow Measurement", "Viscous Flow & Pipes", "Boundary Layer", "Turbomachinery & Pumps", "Nozzle Flow"] },
+  { name: "Heat Transfer", tier: 1, why: "Builds on Thermodynamics + Fluid Mechanics", topics: ["Conduction", "Fins (Extended Surfaces)", "Convection", "Radiation", "Heat Exchangers", "Boiling & Condensation"] },
+  // Tier 2: Mechanics & Design Chain
+  { name: "Engineering Mechanics", tier: 2, why: "Statics & dynamics · base for SOM & TOM", topics: ["Statics & Equilibrium", "Trusses & Frames", "Friction & Rolling Resistance", "Kinematics & Dynamics", "Centre of Mass & Moment of Inertia"] },
+  { name: "Strength of Materials", tier: 2, why: "Builds on Mechanics · base for Machine Design", topics: ["Stress & Strain", "Shear Force & Bending Moment", "Bending & Shear Stresses", "Torsion", "Deflection of Beams", "Columns & Buckling", "Pressure Vessels", "Stress Transformation & Failure Theories"] },
+  { name: "Theory of Machines", tier: 2, why: "Kinematics & vibrations · feeds Machine Design", topics: ["Mechanisms & Velocity/Acceleration", "Gears & Gear Trains", "Cams", "Flywheels & Governors", "Balancing", "Free & Forced Vibrations", "2-DOF Vibration & Transmissibility", "PID & Control Basics"] },
+  { name: "Machine Design", tier: 2, why: "Applies SOM + TOM to machine elements", topics: ["Static & Dynamic (Fatigue) Loading", "Bolted, Riveted & Welded Joints", "Shafts, Keys & Couplings", "Bearings", "Gears Design", "Brakes, Clutches & Springs"] },
+  // Tier 3: Materials, Production & Management
+  { name: "Materials Science", tier: 3, why: "Structure & heat treatment · base for Manufacturing", topics: ["Crystal Structure & Imperfections", "Phase Diagrams", "Heat Treatment", "Mechanical Properties & Testing", "Polymers & Composites"] },
+  { name: "Manufacturing", tier: 3, why: "Processes, metrology & automation", topics: ["Casting", "Forming", "Machining & ASA/ORS Tool Geometry", "Welding & Joining", "Metrology & Inspection", "Non-Destructive Testing (NDT)", "CNC & Additive Manufacturing", "Automation, Actuators & PLCs"] },
+  { name: "Industrial Engineering", tier: 3, why: "Operations, quality & Six Sigma", topics: ["Production Planning & Forecasting", "Inventory Control", "Queuing Theory", "CPM / PERT", "Quality Control & Six Sigma", "Linear Programming & OR Basics"] }
+];
 
-function render(){
- const exam=new Date("2028-02-01T00:00:00");
- $("days").textContent=Math.max(0,Math.ceil((exam-new Date())/864e5));
- let total=0,done=0;
- $("subjects").innerHTML=Object.entries(SUBJECTS).map(([sub,topics])=>{
-  const d=topics.filter(t=>state.done[sub+"|"+t]).length;total+=topics.length;done+=d;
-  const pct=Math.round(d/topics.length*100);
-  return `<div class="subject"><div class="subject-head" onclick="this.nextElementSibling.nextElementSibling.classList.toggle('open')"><strong>${sub}</strong><span>${d}/${topics.length} · ${pct}%</span></div>
-  <div class="bar"><i style="width:${pct}%"></i></div>
-  <div class="topics">${topics.map(t=>`<label><input type="checkbox" ${state.done[sub+"|"+t]?"checked":""} onchange="toggleTopic('${sub.replace(/'/g,"\\'")}','${t.replace(/'/g,"\\'")}',this.checked)">${t}</label>`).join("")}</div></div>`;
- }).join("");
- $("progress").textContent=(total?Math.round(done/total*100):0)+"%";
- const hrs=state.sessions.reduce((a,s)=>a+ +s.hours,0);
- const pyq=state.sessions.reduce((a,s)=>a+ +s.pyq,0);
- const cor=state.sessions.reduce((a,s)=>a+ +s.correct,0);
- $("hours").textContent=hrs.toFixed(1);$("pyq").textContent=pyq;
- $("accuracy").textContent=pyq?Math.round(cor/pyq*100)+"%":"–";
- $("sessions").innerHTML=state.sessions.slice().reverse().map((s,i)=>`<li><span>${s.date} · ${s.subject}</span><small>${s.hours}h · PYQ ${s.correct}/${s.pyq}</small><button class="del" onclick="delItem('sessions',${state.sessions.length-1-i})">✕</button></li>`).join("");
- $("mocks").innerHTML=state.mocks.slice().reverse().map((m,i)=>`<li><span>${m.date} · ${m.type}</span><small><strong>${m.score}/100</strong></small><button class="del" onclick="delItem('mocks',${state.mocks.length-1-i})">✕</button></li>`).join("");
- $("errors").innerHTML=state.errors.slice().reverse().map((e,i)=>`<li><span>${e.topic} <small>(${e.cause})</small></span><small>${e.note||""}</small><button class="del" onclick="delItem('errors',${state.errors.length-1-i})">✕</button></li>`).join("");
+const ERROR_CAUSES = ["Concept gap", "Formula recall", "Calculation slip", "Reading mistake", "Time pressure"];
+const REV_INTERVALS = [1, 7, 30];
+const KEY = "gate-prep-tracker-v1";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function localDateStr(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
-function toggleTopic(sub,topic,val){state.done[sub+"|"+topic]=val;save();render();}
-function delItem(kind,idx){state[kind].splice(idx,1);save();render();}
-$("sessionForm").onsubmit=e=>{e.preventDefault();state.sessions.push({date:$("sDate").value,subject:$("sSubject").value,hours:$("sHours").value,pyq:$("sPyq").value||0,correct:$("sCorrect").value||0});save();render();e.target.reset();$("sDate").value=today;};
-$("mockForm").onsubmit=e=>{e.preventDefault();state.mocks.push({date:$("mDate").value,type:$("mType").value,score:$("mScore").value});save();render();e.target.reset();$("mDate").value=today;};
-$("errorForm").onsubmit=e=>{e.preventDefault();state.errors.push({topic:$("eTopic").value,cause:$("eCause").value,note:$("eNote").value});save();render();e.target.reset();};
+function addDays(dateStr, days) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d + days);
+  return localDateStr(dt);
+}
+function weekBounds(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  const diffToMon = (dt.getDay() + 6) % 7;
+  const mon = new Date(y, m - 1, d - diffToMon);
+  const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+  return [localDateStr(mon), localDateStr(sun)];
+}
+
+function loadState() {
+  let raw = {};
+  try {
+    raw = JSON.parse(localStorage.getItem(KEY) || "{}");
+  } catch {
+    raw = {};
+  }
+  return {
+    done: raw.done && typeof raw.done === "object" ? raw.done : {},
+    doneAt: raw.doneAt && typeof raw.doneAt === "object" ? raw.doneAt : {},
+    revStage: raw.revStage && typeof raw.revStage === "object" ? raw.revStage : {},
+    sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
+    mocks: Array.isArray(raw.mocks) ? raw.mocks : [],
+    errors: Array.isArray(raw.errors) ? raw.errors : [],
+    settings: {
+      examDate: "2028-02-01",
+      startDate: "",
+      weeklyTarget: 20,
+      phase: "Phase 0 — Setup",
+      ...(raw.settings && typeof raw.settings === "object" ? raw.settings : {})
+    }
+  };
+}
+
+let state = loadState();
+const openSubjects = new Set();
+let errorFilter = "All";
+
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+const today = localDateStr();
+$("sDate").value = today;
+$("mDate").value = today;
+$("sSubject").innerHTML = SUBJECTS.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join("");
+
+function syncSettingsInputs() {
+  $("cfgExamDate").value = state.settings.examDate || "2028-02-01";
+  $("cfgStartDate").value = state.settings.startDate || "";
+  $("cfgWeeklyTarget").value = state.settings.weeklyTarget || 20;
+  $("cfgPhase").value = state.settings.phase || "Phase 0 — Setup";
+  $("phaseLabel").textContent = state.settings.phase || "Phase 0 — Setup";
+}
+
+function renderMockChart() {
+  const wrap = $("mockChart");
+  if (state.mocks.length < 2) {
+    wrap.style.display = "none";
+    wrap.innerHTML = "";
+    return;
+  }
+  const sorted = state.mocks
+    .map((m, idx) => ({ ...m, idx, score: Number(m.score) || 0 }))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.idx - b.idx);
+  const w = 600, h = 130, pad = 22;
+  const stepX = (w - pad * 2) / (sorted.length - 1);
+  const pts = sorted.map((m, i) => {
+    const x = pad + i * stepX;
+    const y = h - pad - (Math.max(0, Math.min(100, m.score)) / 100) * (h - pad * 2);
+    return { x, y, m };
+  });
+  const path = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  wrap.style.display = "block";
+  wrap.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="Mock test score trend">
+      <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#334155" stroke-width="1"/>
+      <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#334155" stroke-dasharray="4 4" stroke-width="1"/>
+      <path d="${path}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#4ade80"><title>${esc(p.m.date)} · ${esc(p.m.type)}: ${p.m.score}/100</title></circle>`).join("")}
+    </svg>`;
+}
+
+function renderRevisions() {
+  const now = localDateStr();
+  const due = [];
+  for (const sub of SUBJECTS) {
+    for (const topic of sub.topics) {
+      const k = `${sub.name}|${topic}`;
+      if (!state.done[k]) continue;
+      const stage = state.revStage[k] ?? 0;
+      if (stage >= REV_INTERVALS.length) continue;
+      const baseDate = state.doneAt[k] || now;
+      const dueDate = addDays(baseDate, REV_INTERVALS[stage]);
+      if (dueDate <= now) {
+        due.push({ key: k, sub: sub.name, topic, stage, dueDate });
+      }
+    }
+  }
+  const labels = ["1-day", "1-week", "1-month"];
+  $("revisions").innerHTML = due.map(item => `
+    <li>
+      <span><strong>${esc(item.topic)}</strong> <small>(${esc(item.sub)} · ${labels[item.stage]} review, due ${esc(item.dueDate)})</small></span>
+      <button type="button" class="small" data-rev="${esc(item.key)}">Mark Revised</button>
+    </li>
+  `).join("");
+  $("revisionsEmpty").style.display = due.length ? "none" : "block";
+}
+
+function render() {
+  syncSettingsInputs();
+  const nowStr = localDateStr();
+  const examDate = state.settings.examDate || "2028-02-01";
+  const [ey, em, ed] = examDate.split("-").map(Number);
+  const examDt = new Date(ey, em - 1, ed);
+  const todayDt = new Date();
+  todayDt.setHours(0, 0, 0, 0);
+  $("days").textContent = Math.max(0, Math.ceil((examDt - todayDt) / 864e5));
+  $("daysLabel").textContent = `days to ${examDate}`;
+
+  let total = 0, done = 0;
+  $("subjects").innerHTML = SUBJECTS.map((sub, idx) => {
+    const d = sub.topics.filter(t => state.done[`${sub.name}|${t}`]).length;
+    total += sub.topics.length;
+    done += d;
+    const pct = Math.round((d / sub.topics.length) * 100);
+    const isOpen = openSubjects.has(sub.name);
+    const tierCls = sub.tier === 2 ? "t2" : sub.tier === 3 ? "t3" : "";
+    return `
+      <div class="subject">
+        <div class="subject-head" data-toggle-sub="${esc(sub.name)}">
+          <div class="subject-title">
+            <strong>${idx + 1}. ${esc(sub.name)}</strong>
+            <span class="badge ${tierCls}">Tier ${sub.tier}</span>
+            <span class="subject-why">${esc(sub.why)}</span>
+          </div>
+          <span>${d}/${sub.topics.length} · ${pct}%</span>
+        </div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="topics ${isOpen ? "open" : ""}">
+          ${sub.topics.map(t => {
+            const k = `${sub.name}|${t}`;
+            const checked = !!state.done[k];
+            return `<label class="${checked ? "checked" : ""}"><input type="checkbox" data-topic-key="${esc(k)}" ${checked ? "checked" : ""}>${esc(t)}</label>`;
+          }).join("")}
+        </div>
+      </div>`;
+  }).join("");
+
+  $("progress").textContent = (total ? Math.round((done / total) * 100) : 0) + "%";
+  $("topicsCount").textContent = `${done}/${total} topics done`;
+
+  const hrs = state.sessions.reduce((a, s) => a + (+s.hours || 0), 0);
+  const pyq = state.sessions.reduce((a, s) => a + (+s.pyq || 0), 0);
+  const cor = state.sessions.reduce((a, s) => a + (+s.correct || 0), 0);
+  $("hours").textContent = hrs.toFixed(1);
+  $("pyq").textContent = pyq;
+  $("accuracy").textContent = pyq ? Math.round((cor / pyq) * 100) + "%" : "–";
+
+  const [wStart, wEnd] = weekBounds(nowStr);
+  const weekHrs = state.sessions
+    .filter(s => s.date >= wStart && s.date <= wEnd)
+    .reduce((a, s) => a + (+s.hours || 0), 0);
+  const target = Math.max(1, Number(state.settings.weeklyTarget) || 20);
+  $("weeklyPaceText").textContent = `${weekHrs.toFixed(1)} / ${target}h (${wStart} to ${wEnd})`;
+  $("weeklyPaceBar").style.width = `${Math.min(100, Math.round((weekHrs / target) * 100))}%`;
+
+  renderRevisions();
+
+  $("sessions").innerHTML = state.sessions.slice().reverse().map((s, i) => {
+    const idx = state.sessions.length - 1 - i;
+    return `<li><span>${esc(s.date)} · ${esc(s.subject)}</span><small>${esc(s.hours)}h · PYQ ${esc(s.correct)}/${esc(s.pyq)}</small><button type="button" class="del" data-del-kind="sessions" data-del-idx="${idx}">✕</button></li>`;
+  }).join("");
+
+  renderMockChart();
+  $("mocks").innerHTML = state.mocks.slice().reverse().map((m, i) => {
+    const idx = state.mocks.length - 1 - i;
+    return `<li><span>${esc(m.date)} · ${esc(m.type)}</span><small><strong>${esc(m.score)}/100</strong></small><button type="button" class="del" data-del-kind="mocks" data-del-idx="${idx}">✕</button></li>`;
+  }).join("");
+
+  const counts = {};
+  for (const c of ERROR_CAUSES) counts[c] = 0;
+  for (const e of state.errors) counts[e.cause] = (counts[e.cause] || 0) + 1;
+  $("errorFilters").innerHTML = [`<button type="button" class="pill ${errorFilter === "All" ? "active" : ""}" data-err-filter="All">All (${state.errors.length})</button>`]
+    .concat(ERROR_CAUSES.map(c => `<button type="button" class="pill ${errorFilter === c ? "active" : ""}" data-err-filter="${esc(c)}">${esc(c)} (${counts[c]})</button>`))
+    .join("");
+
+  $("errors").innerHTML = state.errors
+    .map((e, idx) => ({ ...e, idx }))
+    .filter(e => errorFilter === "All" || e.cause === errorFilter)
+    .reverse()
+    .map(e => `<li><span>${esc(e.topic)} <small>(${esc(e.cause)})</small></span><small>${esc(e.note)}</small><button type="button" class="del" data-del-kind="errors" data-del-idx="${e.idx}">✕</button></li>`)
+    .join("");
+}
+
+$("subjects").addEventListener("click", e => {
+  const head = e.target.closest("[data-toggle-sub]");
+  if (!head) return;
+  const sub = head.getAttribute("data-toggle-sub");
+  if (openSubjects.has(sub)) openSubjects.delete(sub);
+  else openSubjects.add(sub);
+  render();
+});
+
+$("subjects").addEventListener("change", e => {
+  const cb = e.target.closest("input[data-topic-key]");
+  if (!cb) return;
+  const k = cb.getAttribute("data-topic-key");
+  state.done[k] = cb.checked;
+  if (cb.checked) {
+    state.doneAt[k] = localDateStr();
+    state.revStage[k] = 0;
+  } else {
+    delete state.doneAt[k];
+    delete state.revStage[k];
+  }
+  save();
+  render();
+});
+
+$("revisions").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-rev]");
+  if (!btn) return;
+  const k = btn.getAttribute("data-rev");
+  state.revStage[k] = (state.revStage[k] ?? 0) + 1;
+  state.doneAt[k] = localDateStr();
+  save();
+  render();
+});
+
+$("errorFilters").addEventListener("click", e => {
+  const pill = e.target.closest("button[data-err-filter]");
+  if (!pill) return;
+  errorFilter = pill.getAttribute("data-err-filter");
+  render();
+});
+
+document.addEventListener("click", e => {
+  const del = e.target.closest("button[data-del-kind]");
+  if (!del) return;
+  const kind = del.getAttribute("data-del-kind");
+  const idx = Number(del.getAttribute("data-del-idx"));
+  if (Array.isArray(state[kind]) && idx >= 0 && idx < state[kind].length) {
+    state[kind].splice(idx, 1);
+    save();
+    render();
+  }
+});
+
+$("sessionForm").onsubmit = e => {
+  e.preventDefault();
+  const pyq = Number($("sPyq").value || 0);
+  const correct = Number($("sCorrect").value || 0);
+  if (correct > pyq) {
+    $("sessionErr").style.display = "block";
+    return;
+  }
+  $("sessionErr").style.display = "none";
+  state.sessions.push({
+    date: $("sDate").value,
+    subject: $("sSubject").value,
+    hours: Number($("sHours").value),
+    pyq,
+    correct
+  });
+  save();
+  render();
+  e.target.reset();
+  $("sDate").value = localDateStr();
+};
+
+$("mockForm").onsubmit = e => {
+  e.preventDefault();
+  state.mocks.push({
+    date: $("mDate").value,
+    type: $("mType").value,
+    score: Number($("mScore").value)
+  });
+  save();
+  render();
+  e.target.reset();
+  $("mDate").value = localDateStr();
+};
+
+$("errorForm").onsubmit = e => {
+  e.preventDefault();
+  state.errors.push({
+    topic: $("eTopic").value.trim(),
+    cause: $("eCause").value,
+    note: $("eNote").value.trim()
+  });
+  save();
+  render();
+  e.target.reset();
+};
+
+["cfgExamDate", "cfgStartDate", "cfgWeeklyTarget", "cfgPhase"].forEach(id => {
+  $(id).addEventListener("change", () => {
+    state.settings.examDate = $("cfgExamDate").value || "2028-02-01";
+    state.settings.startDate = $("cfgStartDate").value || "";
+    state.settings.weeklyTarget = Math.max(1, Number($("cfgWeeklyTarget").value) || 20);
+    state.settings.phase = $("cfgPhase").value;
+    save();
+    render();
+  });
+});
+
+$("exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `gate-prep-tracker-${localDateStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    localStorage.setItem(KEY, JSON.stringify(parsed));
+    state = loadState();
+    render();
+  } catch {
+    alert("Invalid backup JSON file.");
+  }
+  e.target.value = "";
+};
+
 render();
 </script>
 </body>
