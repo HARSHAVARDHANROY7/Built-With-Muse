@@ -3,286 +3,2545 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shresth GATE by Royyy — Offline Companion</title>
+<title>Shresth GATE by Royyy — Offline Companion v2</title>
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--card2:#273549;--text:#f1f5f9;--muted:#94a3b8;--accent:#f97316;--accent2:#38bdf8;--good:#22c55e;--bad:#ef4444;--border:#334155}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-header{padding:20px 16px 8px;text-align:center}h1{margin:0;font-size:1.6rem}h1 span{color:var(--accent)}
-.sub{color:var(--muted);font-size:.9rem;margin-top:4px}
-nav{display:flex;gap:6px;overflow-x:auto;padding:12px;position:sticky;top:0;background:var(--bg);z-index:5}
-nav button{flex:1;white-space:nowrap;padding:10px 8px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-weight:600}
+:root{
+  --bg:#0f172a;
+  --card:#1e293b;
+  --card2:#273549;
+  --card3:#162032;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --accent:#f97316;
+  --accent2:#38bdf8;
+  --good:#22c55e;
+  --warn:#eab308;
+  --bad:#ef4444;
+  --purple:#a855f7;
+  --border:#334155;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+header{padding:18px 16px 6px;text-align:center}
+h1{margin:0;font-size:1.55rem;letter-spacing:-0.01em}
+h1 span{color:var(--accent)}
+h1 .ver{font-size:.7rem;vertical-align:super;background:var(--card2);color:var(--accent2);border:1px solid var(--border);padding:2px 6px;border-radius:999px;margin-left:4px;font-weight:700}
+h3{margin:0 0 10px;font-size:1.08rem}
+h4{margin:14px 0 6px;font-size:.95rem;color:var(--accent2)}
+.sub{color:var(--muted);font-size:.86rem;margin-top:4px}
+
+.util-bar{max-width:860px;margin:8px auto 0;padding:0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.util-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:999px;font-size:.8rem;font-weight:600;cursor:pointer}
+.util-btn:hover{border-color:var(--accent2)}
+.storage-pill{font-size:.75rem;color:var(--muted);padding:4px 10px;border-radius:999px;background:var(--card3);border:1px solid var(--border)}
+.storage-pill.warn{color:#fde68a;border-color:#92400e;background:#451a03}
+.storage-pill.bad{color:#fca5a5;border-color:#991b1b;background:#450a0a}
+
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;position:sticky;top:0;background:rgba(15,23,42,.96);backdrop-filter:blur(6px);z-index:10;border-bottom:1px solid rgba(51,65,85,.55);max-width:880px;margin:4px auto 0}
+nav button{flex:1;white-space:nowrap;padding:9px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-weight:600;font-size:.86rem;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
-main{max-width:820px;margin:0 auto;padding:0 12px 40px}
-section{display:none}section.active{display:block}
+.nav-badge{background:var(--bad);color:#fff;font-size:.7rem;font-weight:800;padding:1px 6px;border-radius:999px;min-width:18px;text-align:center;line-height:1.3}
+nav button.active .nav-badge{background:#fff;color:#991b1b}
+
+main{max-width:860px;margin:0 auto;padding:4px 12px 64px}
+section{display:none}
+section.active{display:block}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin:12px 0}
-label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
-input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);font:inherit}
-textarea{min-height:70px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:560px){.row{grid-template-columns:1fr}}
-.btn{background:var(--accent);color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;margin-top:14px;width:100%}
-.btn.alt{background:var(--accent2);color:#082f49}.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
-.btn.small{width:auto;padding:7px 12px;margin:6px 6px 0 0;font-size:.85rem}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:700;margin-right:6px}
-.Easy{background:#14532d;color:#86efac}.Medium{background:#713f12;color:#fde68a}.Hard{background:#7f1d1d;color:#fca5a5}
-.tag{background:var(--card2);color:var(--accent2)}
-.meta{color:var(--muted);font-size:.85rem}.pre{white-space:pre-wrap;word-break:break-word}
-.hintbox{background:var(--card2);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin-top:10px;display:none}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center}
-.stat b{font-size:1.5rem;display:block;color:var(--accent2)}
-#timer{font-size:3rem;font-weight:800;text-align:center;color:var(--accent2);margin:10px 0}
-.empty{color:var(--muted);text-align:center;padding:24px 8px}
-footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+.subcard{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;margin:10px 0}
+.editing-card{border-color:var(--accent);box-shadow:0 0 0 1px rgba(249,115,22,.45)}
+@keyframes pulseHL{0%{box-shadow:0 0 0 0 rgba(56,189,248,.9);border-color:var(--accent2)}70%{box-shadow:0 0 0 8px rgba(56,189,248,0);border-color:var(--accent2)}100%{box-shadow:none}}
+.highlight-pulse{animation:pulseHL 1.8s ease-out 2}
+
+.banner{max-width:836px;margin:10px auto 0;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card2);font-size:.88rem}
+.banner.warn{border-color:#92400e;background:#451a03;color:#fde68a}
+.banner.bad{border-color:#991b1b;background:#450a0a;color:#fecaca}
+.banner.info{border-color:#0369a1;background:#082f49;color:#e0f2fe}
+
+label{display:block;font-size:.82rem;color:var(--muted);margin:10px 0 4px}
+label.inline-check{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;cursor:pointer;color:var(--text)}
+label.inline-check input{width:auto;margin:0}
+input,select,textarea{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);font:inherit;font-size:.94rem}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2)}
+.subcard input,.subcard select,.subcard textarea{background:var(--card3)}
+textarea{min-height:68px;resize:vertical}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+@media(max-width:600px){
+  .row,.row3,.row4{grid-template-columns:1fr}
+  .row-keep2{grid-template-columns:1fr 1fr !important}
+}
+
+.btn{background:var(--accent);color:#fff;border:0;padding:11px 16px;border-radius:10px;font-weight:700;cursor:pointer;margin-top:12px;width:100%;font-size:.94rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.alt{background:var(--accent2);color:#082f49}
+.btn.good{background:var(--good);color:#052e16}
+.btn.warn{background:var(--warn);color:#422006}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn.ghost:hover{border-color:var(--accent2)}
+.btn.small{width:auto;padding:6px 11px;margin:6px 6px 0 0;font-size:.82rem;border-radius:8px}
+.btn.toggled{outline:2px solid var(--accent);outline-offset:1px}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn-row .btn{flex:1;min-width:110px;margin-top:0}
+.btn-row-tight{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.btn-row-tight .btn{margin-top:0}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.73rem;font-weight:700}
+.Easy{background:#14532d;color:#86efac}
+.Medium{background:#713f12;color:#fde68a}
+.Hard{background:#7f1d1d;color:#fca5a5}
+.tag{background:var(--card3);color:var(--accent2);border:1px solid var(--border)}
+.subcard .tag{background:var(--bg)}
+.type-MCQ{background:#1e3a8a;color:#bfdbfe}
+.type-MSQ{background:#4c1d95;color:#ddd6fe}
+.type-NAT{background:#134e4a;color:#99f6e4}
+.marks-pill{background:#334155;color:#f8fafc}
+.grade-Forgot{background:#7f1d1d;color:#fecaca}
+.grade-Hard{background:#713f12;color:#fde68a}
+.grade-Good{background:#14532d;color:#86efac}
+.grade-Easy{background:#0c4a6e;color:#bae6fd}
+.backlink{background:#1e293b;color:#38bdf8;border:1px solid #0369a1;cursor:pointer;font:inherit;font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:999px}
+.backlink:hover{background:#0369a1;color:#fff}
+
+.chip-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:5px 11px;border-radius:999px;font-size:.8rem;font-weight:600;cursor:pointer}
+.chip.active{background:var(--accent2);color:#082f49;border-color:var(--accent2)}
+
+.sym-wrap{margin:10px 0 4px;padding:8px 10px;background:var(--card3);border:1px solid var(--border);border-radius:10px}
+.sym-head{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;color:var(--muted);margin-bottom:6px}
+.sym-toolbar{display:flex;flex-wrap:wrap;gap:4px}
+.sym-btn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:.88rem;cursor:pointer;min-width:30px;text-align:center;line-height:1.2}
+.sym-btn:hover,.sym-btn:active{border-color:var(--accent);background:var(--card)}
+
+.meta{color:var(--muted);font-size:.83rem}
+.pre{white-space:pre-wrap;word-break:break-word}
+.q-text{margin:6px 0;font-weight:600}
+.hintbox{background:var(--card3);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin-top:8px;display:none}
+.hintbox.open{display:block}
+.hintbox.h2{border-left-color:var(--accent2)}
+.hintbox.sol{border-left-color:var(--good)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-top:8px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center}
+.stat b{font-size:1.35rem;display:block;color:var(--accent2)}
+.stat span{font-size:.78rem;color:var(--muted)}
+.subcard .stat{background:var(--card3)}
+
+.bar-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bar-row{display:grid;grid-template-columns:minmax(105px,155px) 1fr auto;gap:8px;align-items:center;font-size:.84rem}
+.bar-track{height:10px;background:var(--card3);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px}
+.bar-fill.type{background:linear-gradient(90deg,var(--bad),var(--accent))}
+.bar-fill.subj{background:linear-gradient(90deg,var(--accent2),var(--good))}
+.weak-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:var(--card2);border:1px solid var(--border);border-radius:10px;margin:6px 0;font-size:.88rem;cursor:pointer}
+.weak-item:hover{border-color:var(--accent)}
+
+.flash-stage{background:var(--card2);border:2px solid var(--border);border-radius:14px;padding:24px 16px;text-align:center;min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;margin:12px 0;transition:border-color .15s}
+.flash-stage:hover{border-color:var(--accent2)}
+.flash-main{font-size:1.35rem;font-weight:700;margin:10px 0}
+.flash-ans{margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);width:100%;color:#e2e8f0;font-size:1rem}
+
+.grade-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+@media(max-width:480px){.grade-bar{grid-template-columns:1fr 1fr}}
+.grade-bar .btn{margin-top:0;padding:8px 6px;font-size:.82rem}
+
+#timerWrap{text-align:center;margin:10px 0}
+#timer{font-size:3.2rem;font-weight:800;color:var(--accent2);font-variant-numeric:tabular-nums;line-height:1.1}
+.timer-status{font-size:.8rem;font-weight:700;margin-top:4px;color:var(--muted)}
+.timer-status.running{color:var(--good)}
+.timer-status.paused{color:var(--warn)}
+.timer-status.done{color:var(--bad)}
+.timer-track{height:8px;background:var(--card3);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:10px 0}
+.timer-fill{height:100%;background:var(--accent2);width:100%;transition:width .25s linear}
+.timer-fill.low{background:var(--warn)}
+.timer-fill.done{background:var(--bad)}
+
+.item-row{padding:10px 12px;background:var(--card2);border:1px solid var(--border);border-radius:10px;margin:8px 0}
+.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:.9rem}
+.head-flex{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.head-flex h3{margin:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px 12px 32px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#0b1220;color:#f8fafc;border:1px solid var(--accent2);padding:10px 16px;border-radius:999px;font-size:.85rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{border-color:var(--bad);color:#fecaca}
 </style>
 </head>
 <body>
+
 <header>
-<h1>Shresth <span>GATE</span> by Royyy</h1>
-<div class="sub">Offline companion — doubts, hints, formulas, mistakes &amp; revision. Data stays in this browser (localStorage).</div>
+  <h1>Shresth <span>GATE</span> by Royyy <span class="ver">v2</span></h1>
+  <div class="sub">Offline GATE ME companion — doubts, hints, formulas, Mistake DNA, spaced revision &amp; drills.</div>
 </header>
+
+<div class="util-bar">
+  <button type="button" class="util-btn" id="btnExport">⬇ Export JSON</button>
+  <button type="button" class="util-btn" id="btnImport">⬆ Import JSON</button>
+  <input type="file" id="importFile" accept=".json,application/json" class="sr-only">
+  <span class="storage-pill" id="storageStatus">Local storage ready</span>
+</div>
+<div id="bannerSlot"></div>
+
 <nav id="tabs">
-<button data-tab="solve" class="active">✏️ Solve</button>
-<button data-tab="library">📚 Library</button>
-<button data-tab="formulas">🧮 Formulas</button>
-<button data-tab="mistakes">🎯 Mistakes</button>
-<button data-tab="revision">🔁 Revision</button>
-<button data-tab="drill">⏱️ Drill</button>
+  <button type="button" data-tab="solve" class="active">✏️ Solve</button>
+  <button type="button" data-tab="library">📚 Library</button>
+  <button type="button" data-tab="formulas">🧮 Formulas</button>
+  <button type="button" data-tab="mistakes">🎯 Mistakes</button>
+  <button type="button" data-tab="revision">🔁 Revision <span class="nav-badge" id="revBadge" hidden>0</span></button>
+  <button type="button" data-tab="drill">⏱️ Drill</button>
 </nav>
+
 <main>
+  <!-- SOLVE TAB -->
+  <section id="solve" class="active">
+    <div class="stats" id="stats"></div>
 
-<section id="solve" class="active">
-<div class="stats" id="stats"></div>
-<div class="card">
-<h3>New doubt</h3>
-<label>Question (type or paste)</label>
-<textarea id="q" placeholder="Paste the GATE question here…"></textarea>
-<div class="row">
-<div><label>Subject</label><select id="subject"></select></div>
-<div><label>Topic</label><input id="topic" placeholder="e.g. Bending stress"></div>
-</div>
-<div class="row">
-<div><label>Difficulty rating</label><select id="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
-<div><label>Time to give in exam (minutes) / skip?</label><input id="timeNote" placeholder="e.g. 2 min — attempt"></div>
-</div>
-<label>Hint 1 — small nudge</label><textarea id="hint" placeholder="First hint only…"></textarea>
-<label>Hint 2 — formula hint</label><textarea id="formulaHint" placeholder="Which formula / concept?"></textarea>
-<label>Full solution — quickest GATE method, every step, SI units, standard notation</label>
-<textarea id="solution" style="min-height:110px" placeholder="Step-by-step solution…"></textarea>
-<label>Formulas used (one per line — auto-saved as formula cards)</label>
-<textarea id="formulasUsed" placeholder="σ = My/I&#10;τ = Tr/J"></textarea>
-<label>Match source (PYQ year/set, or book + author + page)</label>
-<input id="source" placeholder="e.g. GATE 2023 Set 1 Q.34 / Khurmi, p. 412">
-<label>Topic weightage note</label>
-<input id="weightage" placeholder="e.g. ~4–6 marks in last 10 years, asked almost every year">
-<button class="btn" onclick="saveDoubt()">Save doubt + schedule revision (1 / 7 / 30 days)</button>
-</div>
-<div class="card">
-<h3>Saved doubts</h3>
-<input id="search" placeholder="Search question, topic, subject…" oninput="renderDoubts()">
-<div id="doubts"></div>
-</div>
-</section>
+    <div class="card" id="doubtFormCard">
+      <div class="head-flex">
+        <h3 id="doubtFormTitle">New doubt</h3>
+        <button type="button" class="btn small ghost" id="btnCancelDoubtEdit" hidden>Cancel edit</button>
+      </div>
+      <label for="q">Question (type or paste)</label>
+      <textarea id="q" placeholder="Paste the GATE question here…"></textarea>
 
-<section id="library">
-<div class="card">
-<h3>Add to library</h3>
-<div class="row">
-<div><label>Subject folder</label><select id="libSubject"></select></div>
-<div><label>Type</label><select id="libType"><option>PYQ</option><option>Textbook</option><option>Handwritten Notes</option><option>Syllabus</option></select></div>
-</div>
-<label>Title</label><input id="libTitle" placeholder="e.g. GATE ME PYQs 2015–2026 — SOM">
-<label>Detail (year/set, book + author + page, note)</label><input id="libDetail" placeholder="e.g. R.S. Khurmi, Strength of Materials, Ch. 12">
-<button class="btn" onclick="addLibrary()">Add entry</button>
-</div>
-<div class="card">
-<h3>Topic weightage notes</h3>
-<div class="row">
-<div><label>Subject</label><select id="wSubject"></select></div>
-<div><label>Topic</label><input id="wTopic" placeholder="e.g. Thermodynamics cycles"></div>
-</div>
-<label>Weightage / marks trend (last 10 years)</label>
-<input id="wNote" placeholder="e.g. Avg 5.2 marks/yr, rising">
-<button class="btn alt" onclick="addWeightage()">Save weightage note</button>
-<div id="weightages"></div>
-</div>
-<div class="card"><h3>Library folders</h3><div id="libraryList"></div></div>
-</section>
+      <div class="row">
+        <div><label for="subject">Subject</label><select id="subject"></select></div>
+        <div><label for="topic">Topic (autocomplete)</label><input id="topic" list="topicSuggestions" autocomplete="off" placeholder="e.g. Bending stress"></div>
+      </div>
 
-<section id="formulas">
-<div class="card"><h3>Formula cards</h3>
-<label>Filter by subject</label><select id="fFilter" onchange="renderFormulas()"></select>
-<div id="formulaList"></div></div>
-<div class="card"><h3>Add formula card</h3>
-<label>Subject</label><select id="fSubject"></select>
-<label>Formula</label><input id="fText" placeholder="e.g. δ = PL/AE">
-<label>Note (when to use, units)</label><input id="fNote" placeholder="Axial deformation, SI units">
-<button class="btn" onclick="addFormula()">Save card</button></div>
-</section>
+      <div class="row4 row-keep2">
+        <div>
+          <label for="qType">Question type</label>
+          <select id="qType">
+            <option value="MCQ">MCQ</option>
+            <option value="MSQ">MSQ</option>
+            <option value="NAT">NAT</option>
+          </select>
+        </div>
+        <div>
+          <label for="marks">Marks</label>
+          <select id="marks">
+            <option value="">Unspecified</option>
+            <option value="1">1 mark</option>
+            <option value="2">2 marks</option>
+          </select>
+        </div>
+        <div>
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty">
+            <option>Easy</option>
+            <option selected>Medium</option>
+            <option>Hard</option>
+          </select>
+        </div>
+        <div>
+          <label for="timeNote">Exam time / skip?</label>
+          <input id="timeNote" placeholder="e.g. 2 min — attempt">
+        </div>
+      </div>
 
-<section id="mistakes">
-<div class="card"><h3>Log a mistake (Mistake DNA)</h3>
-<div class="row">
-<div><label>Subject</label><select id="mSubject"></select></div>
-<div><label>Topic</label><input id="mTopic" placeholder="e.g. Unit conversion"></div>
-</div>
-<label>Mistake type</label>
-<select id="mType"><option>Concept</option><option>Formula recall</option><option>Unit conversion</option><option>Sign error</option><option>Calculation</option><option>Misread question</option><option>Time pressure</option></select>
-<label>What went wrong / fix</label><textarea id="mNote" placeholder="I used mm instead of m…"></textarea>
-<button class="btn" onclick="addMistake()">Log mistake</button></div>
-<div class="card"><h3>Weak-topic pattern</h3><div id="mistakeStats"></div></div>
-<div class="card"><h3>Mistake log</h3><div id="mistakeList"></div></div>
-</section>
+      <div class="sym-wrap">
+        <div class="sym-head">
+          <span>ME Symbol Toolbar</span>
+          <span>Tap to insert at cursor</span>
+        </div>
+        <div class="sym-toolbar" data-scope="solve"></div>
+      </div>
 
-<section id="revision">
-<div class="card"><h3>Spaced revision — due &amp; upcoming</h3>
-<p class="meta">Every saved doubt returns after 1 day, 7 days and 30 days. Retest yourself, then mark done.</p>
-<div id="revisionList"></div></div>
-</section>
+      <label for="hint">Hint 1 — small nudge</label>
+      <textarea id="hint" placeholder="First hint only…"></textarea>
 
-<section id="drill">
-<div class="card"><h3>Similar-question drill timer</h3>
-<p class="meta">Pick 3 same-model questions, set the clock, solve under exam pressure.</p>
-<label>Drill label</label><input id="drillLabel" placeholder="e.g. SOM — bending, 3 PYQs">
-<label>Minutes</label><input id="drillMins" type="number" value="9" min="1" max="180">
-<div id="timer">09:00</div>
-<button class="btn" onclick="startDrill()">Start drill</button>
-<button class="btn ghost" onclick="stopDrill(true)">Finish &amp; log</button>
-<div id="drillLog"></div></div>
-</section>
+      <label for="formulaHint">Hint 2 — formula hint</label>
+      <textarea id="formulaHint" placeholder="Which formula / concept?"></textarea>
 
+      <label for="solution">Full solution — quickest GATE method, every step, SI units, standard notation</label>
+      <textarea id="solution" style="min-height:110px" placeholder="Step-by-step solution…"></textarea>
+
+      <label for="formulasUsed">Formulas used (one per line — auto-saved &amp; deduplicated with backlink)</label>
+      <textarea id="formulasUsed" placeholder="σ = My/I&#10;τ = Tr/J"></textarea>
+
+      <div class="row">
+        <div><label for="source">Match source (PYQ year/set, or book + author + page)</label><input id="source" placeholder="e.g. GATE 2023 Set 1 Q.34 / Khurmi, p. 412"></div>
+        <div><label for="weightage">Topic weightage note</label><input id="weightage" placeholder="e.g. ~4–6 marks in last 10 years"></div>
+      </div>
+
+      <button type="button" class="btn" id="btnSaveDoubt">Save doubt + schedule revision (1 / 7 / 30 days)</button>
+    </div>
+
+    <div class="card">
+      <div class="head-flex">
+        <h3>Saved doubts</h3>
+        <span class="meta" id="doubtCountMeta"></span>
+      </div>
+      <input id="search" placeholder="Search question, topic, source, hints, solution, tags…">
+      <div class="filter-grid">
+        <select id="dFilterSubject" aria-label="Filter by subject"></select>
+        <select id="dFilterDiff" aria-label="Filter by difficulty">
+          <option value="">All difficulties</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+        <select id="dFilterType" aria-label="Filter by question type">
+          <option value="">All types (MCQ/MSQ/NAT)</option>
+          <option value="MCQ">MCQ</option>
+          <option value="MSQ">MSQ</option>
+          <option value="NAT">NAT</option>
+        </select>
+        <select id="dFilterMarks" aria-label="Filter by marks">
+          <option value="">All marks</option>
+          <option value="1">1 mark</option>
+          <option value="2">2 marks</option>
+        </select>
+        <select id="dSort" aria-label="Sort doubts">
+          <option value="newest">Sort: Newest first</option>
+          <option value="oldest">Sort: Oldest first</option>
+          <option value="hard">Sort: Hard → Easy</option>
+          <option value="easy">Sort: Easy → Hard</option>
+          <option value="subject">Sort: Subject A–Z</option>
+        </select>
+      </div>
+      <div class="btn-row-tight">
+        <button type="button" class="btn small ghost" id="btnClearDoubtFilters" hidden>Clear filters</button>
+      </div>
+      <div id="doubts"></div>
+    </div>
+  </section>
+
+  <!-- LIBRARY TAB -->
+  <section id="library">
+    <div class="card">
+      <h3>Add to library</h3>
+      <div class="row">
+        <div><label for="libSubject">Subject folder</label><select id="libSubject"></select></div>
+        <div><label for="libType">Type</label><select id="libType"><option>PYQ</option><option>Textbook</option><option>Handwritten Notes</option><option>Syllabus</option></select></div>
+      </div>
+      <label for="libTitle">Title</label>
+      <input id="libTitle" placeholder="e.g. GATE ME PYQs 2015–2026 — SOM">
+      <label for="libDetail">Detail (year/set, book + author + page, note)</label>
+      <input id="libDetail" placeholder="e.g. R.S. Khurmi, Strength of Materials, Ch. 12">
+      <button type="button" class="btn" id="btnAddLibrary">Add entry</button>
+    </div>
+
+    <div class="card">
+      <h3>Topic weightage notes</h3>
+      <div class="row">
+        <div><label for="wSubject">Subject</label><select id="wSubject"></select></div>
+        <div><label for="wTopic">Topic (autocomplete)</label><input id="wTopic" list="topicSuggestions" autocomplete="off" placeholder="e.g. Thermodynamics cycles"></div>
+      </div>
+      <label for="wNote">Weightage / marks trend (last 10 years)</label>
+      <input id="wNote" placeholder="e.g. Avg 5.2 marks/yr, rising">
+      <button type="button" class="btn alt" id="btnAddWeightage">Save weightage note</button>
+      <div id="weightages"></div>
+    </div>
+
+    <div class="card">
+      <div class="head-flex">
+        <h3>Library folders</h3>
+        <select id="libFilterSubject" style="width:auto;min-width:170px" aria-label="Filter library by subject"></select>
+      </div>
+      <div id="libraryList"></div>
+    </div>
+  </section>
+
+  <!-- FORMULAS TAB -->
+  <section id="formulas">
+    <div class="card">
+      <div class="head-flex">
+        <h3>Formula cards</h3>
+        <div class="btn-row-tight">
+          <button type="button" class="btn small alt" id="btnToggleQuiz">🃏 Flashcard quiz</button>
+          <button type="button" class="btn small ghost" id="btnDedupeFormulas">Dedupe</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><label for="fFilter">Filter by subject</label><select id="fFilter"></select></div>
+        <div><label for="fSearch">Search formulas / notes</label><input id="fSearch" placeholder="Search σ, bending, Rankine…"></div>
+      </div>
+      <div id="flashQuizPanel" hidden></div>
+      <div id="formulaList"></div>
+    </div>
+
+    <div class="card">
+      <h3>Add formula card</h3>
+      <div class="row">
+        <div><label for="fSubject">Subject</label><select id="fSubject"></select></div>
+        <div><label for="fNote">Note (topic, when to use, units)</label><input id="fNote" list="topicSuggestions" autocomplete="off" placeholder="Axial deformation, SI units"></div>
+      </div>
+      <label for="fText">Formula</label>
+      <input id="fText" placeholder="e.g. δ = PL/AE">
+      <div class="sym-wrap">
+        <div class="sym-head">
+          <span>ME Symbol Toolbar</span>
+          <span>Inserts into formula, note, or active edit box</span>
+        </div>
+        <div class="sym-toolbar" data-scope="formulas"></div>
+      </div>
+      <button type="button" class="btn" id="btnAddFormula">Save formula card</button>
+    </div>
+  </section>
+
+  <!-- MISTAKES TAB -->
+  <section id="mistakes">
+    <div class="card">
+      <h3>Log a mistake (Mistake DNA)</h3>
+      <div class="row">
+        <div><label for="mSubject">Subject</label><select id="mSubject"></select></div>
+        <div><label for="mTopic">Topic (autocomplete)</label><input id="mTopic" list="topicSuggestions" autocomplete="off" placeholder="e.g. Unit conversion"></div>
+      </div>
+      <label for="mType">Mistake type</label>
+      <select id="mType">
+        <option>Concept</option>
+        <option>Formula recall</option>
+        <option>Unit conversion</option>
+        <option>Sign error</option>
+        <option>Calculation</option>
+        <option>Misread question</option>
+        <option>Time pressure</option>
+      </select>
+      <label for="mNote">What went wrong / fix</label>
+      <textarea id="mNote" placeholder="I used mm instead of m…"></textarea>
+      <button type="button" class="btn" id="btnAddMistake">Log mistake</button>
+    </div>
+
+    <div class="card">
+      <h3>Mistake DNA breakdown</h3>
+      <div id="mistakeStats"></div>
+    </div>
+
+    <div class="card">
+      <div class="head-flex">
+        <h3>Mistake log</h3>
+        <button type="button" class="btn small ghost" id="btnClearMistakeFilters" hidden>Clear filters</button>
+      </div>
+      <div class="filter-grid">
+        <select id="mFilterSubject" aria-label="Filter mistakes by subject"></select>
+        <select id="mFilterType" aria-label="Filter mistakes by type"></select>
+        <input id="mSearch" placeholder="Search topic or note…">
+      </div>
+      <div id="mistakeList"></div>
+    </div>
+  </section>
+
+  <!-- REVISION TAB -->
+  <section id="revision">
+    <div class="card">
+      <div class="head-flex">
+        <h3>Spaced revision — retest &amp; grade</h3>
+        <span class="meta" id="revSummary"></span>
+      </div>
+      <p class="meta" style="margin:0 0 8px">Recall first, toggle Hint / Formula / Solution to verify, then grade yourself: <b>Forgot</b> (1d retry), <b>Hard</b> (shorter step), <b>Good</b> (standard step), <b>Easy</b> (longer interval).</p>
+      <div class="chip-bar" id="revFilterBar">
+        <button type="button" class="chip active" data-rfilter="pending">All pending</button>
+        <button type="button" class="chip" data-rfilter="due">Due now</button>
+        <button type="button" class="chip" data-rfilter="upcoming">Upcoming</button>
+        <button type="button" class="chip" data-rfilter="done">Completed</button>
+      </div>
+      <div id="revisionList"></div>
+    </div>
+  </section>
+
+  <!-- DRILL TAB -->
+  <section id="drill">
+    <div class="card">
+      <div class="head-flex">
+        <h3>Similar-question drill timer</h3>
+        <label class="inline-check" style="margin:0"><input type="checkbox" id="drillSound" checked> 🔊 Beep</label>
+      </div>
+      <p class="meta" style="margin:0 0 8px">Pick same-model questions, set the clock (1–180 min), solve under exam pressure, and log accuracy.</p>
+      <div class="row">
+        <div><label for="drillLabel">Drill label</label><input id="drillLabel" placeholder="e.g. SOM — bending, 3 PYQs"></div>
+        <div><label for="drillSubject">Subject</label><select id="drillSubject"></select></div>
+      </div>
+      <div class="row3 row-keep2">
+        <div><label for="drillMins">Minutes (1–180)</label><input id="drillMins" type="number" value="9" min="1" max="180" step="1"></div>
+        <div><label for="drillAttempted">Attempted</label><input id="drillAttempted" type="number" min="0" max="500" placeholder="e.g. 5"></div>
+        <div><label for="drillCorrect">Correct</label><input id="drillCorrect" type="number" min="0" max="500" placeholder="e.g. 4"></div>
+      </div>
+
+      <div id="timerWrap">
+        <div id="timer">09:00</div>
+        <div class="timer-status" id="timerStatus">Ready</div>
+        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnDrillStart">Start</button>
+        <button type="button" class="btn warn" id="btnDrillPause" disabled>Pause</button>
+        <button type="button" class="btn ghost" id="btnDrillReset">Reset</button>
+        <button type="button" class="btn good" id="btnDrillFinish" disabled>Finish &amp; log</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head-flex">
+        <h3>Drill summary &amp; log</h3>
+        <span class="meta" id="drillCountMeta"></span>
+      </div>
+      <div class="stats" id="drillStats"></div>
+      <div id="drillLog"></div>
+    </div>
+  </section>
 </main>
-<footer>Shresth GATE by Royyy · standalone offline edition · your data never leaves this device</footer>
+
+<datalist id="topicSuggestions"></datalist>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<footer>Shresth GATE by Royyy · v2 offline edition · data stored locally in this browser (JSON backup supported)</footer>
 
 <script>
 "use strict";
-var SUBJECTS=["General Aptitude","Engineering Mathematics","Engineering Mechanics","Strength of Materials","Theory of Machines","Machine Design","Fluid Mechanics","Thermodynamics","Heat Transfer","Manufacturing","Industrial Engineering","Materials Science"];
-var KEY="shresth_gate_v1";
-var db=load();
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.doubts)return d;}catch(e){}return{doubts:[],formulas:[],mistakes:[],library:[],weightages:[],revisions:[],drills:[]};}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
-function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function $(id){return document.getElementById(id);}
-function fillSubjects(id,all){var el=$(id);el.innerHTML=(all?'<option value="">All subjects</option>':"")+SUBJECTS.map(function(s){return '<option>'+esc(s)+"</option>";}).join("");}
-["subject","libSubject","wSubject","fSubject","mSubject"].forEach(function(id){fillSubjects(id,false);});
-fillSubjects("fFilter",true);
 
-document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){
-document.querySelectorAll("#tabs button").forEach(function(x){x.classList.remove("active");});
-document.querySelectorAll("section").forEach(function(x){x.classList.remove("active");});
-b.classList.add("active");$(b.dataset.tab).classList.add("active");renderAll();});});
+var STORAGE_KEY = "shresth_gate_v2";
+var OLD_KEY = "shresth_gate_v1";
+var SCHEMA_VERSION = 2;
+var DAY_MS = 86400000;
 
+var SUBJECTS = [
+  "General Aptitude",
+  "Engineering Mathematics",
+  "Engineering Mechanics",
+  "Strength of Materials",
+  "Theory of Machines",
+  "Machine Design",
+  "Fluid Mechanics",
+  "Thermodynamics",
+  "Heat Transfer",
+  "Manufacturing",
+  "Industrial Engineering",
+  "Materials Science"
+];
+
+var MISTAKE_TYPES = [
+  "Concept",
+  "Formula recall",
+  "Unit conversion",
+  "Sign error",
+  "Calculation",
+  "Misread question",
+  "Time pressure"
+];
+
+var ME_SYMBOLS = [
+  "σ","τ","ε","α","β","γ","θ","ω","ρ","μ","ν","η","λ","Δ","π","φ","ζ","κ",
+  "√","∫","∂","∑","∞","≈","≠","≤","≥","±","×","÷","·","°","→","∝",
+  "²","³","⁻¹","₀","₁","₂","ₜ"
+];
+
+var DEFAULT_TOPICS_BY_SUBJECT = {
+  "General Aptitude": ["Quantitative aptitude","Probability","Percentages","Ratios","Spatial aptitude","Verbal comprehension"],
+  "Engineering Mathematics": ["Linear algebra","Eigenvalues","Differential equations","Calculus","Probability & statistics","Numerical methods","Vector calculus","Laplace transform"],
+  "Engineering Mechanics": ["Free body diagram","Friction","Trusses","Virtual work","Kinematics","Impact & collision","Moment of inertia"],
+  "Strength of Materials": ["Axial stress & strain","Bending stress","Shear stress","Torsion","Deflection of beams","Principal stresses","Mohr's circle","Columns & buckling","Thin cylinders","Strain energy"],
+  "Theory of Machines": ["Mechanisms & inversions","Velocity & acceleration","Gears & gear trains","Cam profiles","Flywheel","Governors","Balancing","Mechanical vibrations"],
+  "Machine Design": ["Theories of failure","Fatigue & S-N curve","Bolted joints","Welded joints","Shafts & keys","Sliding & rolling bearings","Clutches & brakes","Helical springs"],
+  "Fluid Mechanics": ["Fluid properties","Manometry","Hydrostatic forces","Buoyancy","Bernoulli's equation","Laminar & turbulent flow","Pipe losses","Boundary layer","Dimensional analysis","Turbomachinery"],
+  "Thermodynamics": ["First law","Entropy & second law","Pure substances","Air standard cycles","Rankine cycle","Refrigeration cycles","Psychrometry","Compressible flow","Exergy"],
+  "Heat Transfer": ["Conduction 1D","Critical thickness","Fins","Lumped capacitance","Free & forced convection","Dimensionless numbers","Heat exchangers","Radiation & view factor"],
+  "Manufacturing": ["Metal cutting","Tool life (Taylor)","Metal casting","Welding","Forming & rolling","Metrology & tolerances","CNC machining","Non-traditional machining"],
+  "Industrial Engineering": ["Linear programming","Transportation & assignment","PERT / CPM","Inventory (EOQ)","Queuing theory","Forecasting","Work study","Break-even analysis"],
+  "Materials Science": ["Crystal structure","Iron-carbon diagram","Heat treatment","TTT diagram","Phase diagrams","Alloys & mechanical properties"]
+};
+
+var storageState = { ok: true, msg: "" };
+var migratedNotice = false;
+var pendingImportData = null;
+
+var editingDoubtId = null;
+var editingFormulaId = null;
+var editingLibraryId = null;
+var editingWeightageId = null;
+var editingMistakeId = null;
+
+var revFilter = "pending";
+var lastFocusedInput = { solve: null, formulas: null };
+
+var quizState = {
+  open: false,
+  mode: "f2n", // f2n | n2f
+  deck: [],
+  idx: 0,
+  revealed: false,
+  knownIds: {},
+  againIds: {}
+};
+
+// Drill timer state
+var drillStatus = "idle"; // idle | running | paused | done
+var drillInterval = null;
+var drillTargetMs = 9 * 60000;
+var drillRemainingMs = 9 * 60000;
+var drillEndAt = 0;
+var drillActiveElapsedMs = 0;
+var drillSegmentStart = 0;
+var audioCtx = null;
+
+// Utility helpers
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function clamp(n, min, max){ return Math.min(max, Math.max(min, n)); }
+function normTopic(s){ return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
+function normFormula(s){ return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
+function toArr(v){ return Array.isArray(v) ? v : []; }
+function fmtDate(ts){
+  if(!ts) return "";
+  try { return new Date(ts).toLocaleDateString(); } catch(e){ return ""; }
+}
+function fmtDateTime(ts){
+  if(!ts) return "";
+  try { return new Date(ts).toLocaleString(); } catch(e){ return ""; }
+}
+function fmtClock(ms){
+  var s = Math.max(0, Math.ceil(ms / 1000));
+  var m = Math.floor(s / 60);
+  var r = s % 60;
+  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+}
+function emptyDB(){
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    doubts: [],
+    formulas: [],
+    mistakes: [],
+    library: [],
+    weightages: [],
+    revisions: [],
+    drills: []
+  };
+}
+
+var toastTimer = null;
+function toast(msg, isErr){
+  var el = $("toast");
+  if(!el) return;
+  el.textContent = msg;
+  el.className = "show" + (isErr ? " err" : "");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = ""; }, 3000);
+}
+
+// Safe localStorage wrappers
+function safeGetStorage(key){
+  try {
+    return { ok: true, value: localStorage.getItem(key) };
+  } catch(e) {
+    storageState = { ok: false, msg: "Storage unavailable: " + (e && e.message ? e.message : "access denied") };
+    return { ok: false, value: null, error: e };
+  }
+}
+function safeSetStorage(key, value){
+  try {
+    localStorage.setItem(key, value);
+    storageState = { ok: true, msg: "" };
+    updateStoragePill();
+    return true;
+  } catch(e) {
+    var msg = "Could not save to localStorage (" + (e && e.name ? e.name : "error") + "). Export a JSON backup!";
+    storageState = { ok: false, msg: msg };
+    updateStoragePill();
+    showStorageBanner(msg, "bad");
+    return false;
+  }
+}
+
+function updateStoragePill(){
+  var pill = $("storageStatus");
+  if(!pill) return;
+  if(!storageState.ok){
+    pill.textContent = "⚠ Storage error";
+    pill.className = "storage-pill bad";
+    return;
+  }
+  var total = db.doubts.length + db.formulas.length + db.mistakes.length + db.library.length + db.drills.length;
+  pill.textContent = "v" + SCHEMA_VERSION + " · " + total + " items";
+  pill.className = "storage-pill";
+}
+
+function showStorageBanner(html, kind){
+  var slot = $("bannerSlot");
+  if(!slot) return;
+  slot.innerHTML = '<div class="banner ' + esc(kind || "info") + '">' + html +
+    ' <button type="button" class="btn small ghost" id="btnDismissBanner" style="margin:0 0 0 8px">Dismiss</button></div>';
+  var btn = $("btnDismissBanner");
+  if(btn) btn.addEventListener("click", function(){ slot.innerHTML = ""; });
+}
+
+// Schema migration (v1 -> v2, flat or wrapped exports)
+function sanitizeStr(v){ return typeof v === "string" ? v : (v == null ? "" : String(v)); }
+function sanitizeNum(v, fallback){
+  var n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+function sanitizeIntOrNull(v){
+  if(v === "" || v == null) return null;
+  var n = parseInt(v, 10);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+function migrateData(raw){
+  if(!raw || typeof raw !== "object") return emptyDB();
+  var src = (raw.data && typeof raw.data === "object" && !Array.isArray(raw.data)) ? raw.data : raw;
+  var out = emptyDB();
+
+  out.doubts = toArr(src.doubts).filter(function(d){ return d && typeof d === "object"; }).map(function(d){
+    var qt = sanitizeStr(d.qType).toUpperCase();
+    if(qt !== "MCQ" && qt !== "MSQ" && qt !== "NAT") qt = "MCQ";
+    var mk = sanitizeStr(d.marks);
+    if(mk !== "1" && mk !== "2") mk = "";
+    var diff = sanitizeStr(d.difficulty);
+    if(diff !== "Easy" && diff !== "Medium" && diff !== "Hard") diff = "Medium";
+    return {
+      id: sanitizeStr(d.id).trim() || uid(),
+      q: sanitizeStr(d.q),
+      subject: sanitizeStr(d.subject) || SUBJECTS[0],
+      topic: sanitizeStr(d.topic).trim(),
+      qType: qt,
+      marks: mk,
+      difficulty: diff,
+      timeNote: sanitizeStr(d.timeNote),
+      hint: sanitizeStr(d.hint),
+      formulaHint: sanitizeStr(d.formulaHint),
+      solution: sanitizeStr(d.solution),
+      source: sanitizeStr(d.source),
+      weightage: sanitizeStr(d.weightage),
+      created: sanitizeNum(d.created, Date.now()),
+      updated: d.updated ? sanitizeNum(d.updated, 0) : 0
+    };
+  });
+
+  out.formulas = toArr(src.formulas).filter(function(f){ return f && typeof f === "object"; }).map(function(f){
+    var ids = [];
+    if(Array.isArray(f.doubtIds)){
+      f.doubtIds.forEach(function(id){ var s = sanitizeStr(id).trim(); if(s && ids.indexOf(s) < 0) ids.push(s); });
+    }
+    if(f.doubtId){
+      var single = sanitizeStr(f.doubtId).trim();
+      if(single && ids.indexOf(single) < 0) ids.push(single);
+    }
+    return {
+      id: sanitizeStr(f.id).trim() || uid(),
+      subject: sanitizeStr(f.subject) || SUBJECTS[0],
+      text: sanitizeStr(f.text),
+      note: sanitizeStr(f.note),
+      doubtIds: ids,
+      created: sanitizeNum(f.created, Date.now())
+    };
+  });
+
+  out.mistakes = toArr(src.mistakes).filter(function(m){ return m && typeof m === "object"; }).map(function(m){
+    return {
+      id: sanitizeStr(m.id).trim() || uid(),
+      subject: sanitizeStr(m.subject) || SUBJECTS[0],
+      topic: sanitizeStr(m.topic).trim(),
+      type: sanitizeStr(m.type) || "Concept",
+      note: sanitizeStr(m.note),
+      created: sanitizeNum(m.created, Date.now())
+    };
+  });
+
+  out.library = toArr(src.library).filter(function(i){ return i && typeof i === "object"; }).map(function(i){
+    return {
+      id: sanitizeStr(i.id).trim() || uid(),
+      subject: sanitizeStr(i.subject) || SUBJECTS[0],
+      type: sanitizeStr(i.type) || "PYQ",
+      title: sanitizeStr(i.title),
+      detail: sanitizeStr(i.detail),
+      created: sanitizeNum(i.created, Date.now())
+    };
+  });
+
+  out.weightages = toArr(src.weightages).filter(function(w){ return w && typeof w === "object"; }).map(function(w){
+    return {
+      id: sanitizeStr(w.id).trim() || uid(),
+      subject: sanitizeStr(w.subject) || SUBJECTS[0],
+      topic: sanitizeStr(w.topic).trim(),
+      note: sanitizeStr(w.note),
+      created: sanitizeNum(w.created, Date.now())
+    };
+  });
+
+  out.revisions = toArr(src.revisions).filter(function(r){ return r && typeof r === "object"; }).map(function(r){
+    var st = sanitizeStr(r.stage) || "1-day";
+    var inferredDays = parseInt(st, 10);
+    if(!Number.isFinite(inferredDays) || inferredDays <= 0) inferredDays = 1;
+    return {
+      id: sanitizeStr(r.id).trim() || uid(),
+      doubtId: sanitizeStr(r.doubtId),
+      due: sanitizeNum(r.due, Date.now()),
+      stage: st,
+      done: Boolean(r.done),
+      intervalDays: sanitizeNum(r.intervalDays, inferredDays),
+      ease: clamp(sanitizeNum(r.ease, 2.5), 1.3, 3.2),
+      reps: sanitizeNum(r.reps, 0),
+      lapses: sanitizeNum(r.lapses, 0),
+      lastGrade: sanitizeStr(r.lastGrade),
+      lastReviewed: r.lastReviewed ? sanitizeNum(r.lastReviewed, 0) : 0
+    };
+  });
+
+  out.drills = toArr(src.drills).filter(function(d){ return d && typeof d === "object"; }).map(function(d){
+    return {
+      id: sanitizeStr(d.id).trim() || uid(),
+      label: sanitizeStr(d.label) || "Drill",
+      subject: sanitizeStr(d.subject),
+      minutes: Math.max(0, Math.round(sanitizeNum(d.minutes, 0) * 10) / 10),
+      targetMinutes: d.targetMinutes != null ? clamp(sanitizeNum(d.targetMinutes, 9), 1, 180) : null,
+      attempted: sanitizeIntOrNull(d.attempted),
+      correct: sanitizeIntOrNull(d.correct),
+      when: sanitizeNum(d.when, Date.now())
+    };
+  });
+
+  out.schemaVersion = SCHEMA_VERSION;
+  return out;
+}
+
+function hasAnyRecognizedCollection(obj){
+  if(!obj || typeof obj !== "object") return false;
+  var src = (obj.data && typeof obj.data === "object" && !Array.isArray(obj.data)) ? obj.data : obj;
+  return ["doubts","formulas","mistakes","library","weightages","revisions","drills"].some(function(k){
+    return Array.isArray(src[k]);
+  });
+}
+
+function loadDB(){
+  var v2 = safeGetStorage(STORAGE_KEY);
+  if(v2.ok && v2.value){
+    try {
+      var parsed = JSON.parse(v2.value);
+      if(hasAnyRecognizedCollection(parsed)) return migrateData(parsed);
+    } catch(e) {
+      storageState = { ok: false, msg: "Saved v2 data could not be parsed. Restore a backup if needed." };
+    }
+  }
+  var v1 = safeGetStorage(OLD_KEY);
+  if(v1.ok && v1.value){
+    try {
+      var oldParsed = JSON.parse(v1.value);
+      if(hasAnyRecognizedCollection(oldParsed)){
+        var migrated = migrateData(oldParsed);
+        migratedNotice = true;
+        safeSetStorage(STORAGE_KEY, JSON.stringify(migrated));
+        return migrated;
+      }
+    } catch(e) {}
+  }
+  return emptyDB();
+}
+
+var db = loadDB();
+
+function save(){
+  db.schemaVersion = SCHEMA_VERSION;
+  var ok = safeSetStorage(STORAGE_KEY, JSON.stringify(db));
+  return ok;
+}
+
+// Export / Import JSON backup
+function exportBackup(){
+  var payload = {
+    app: "Shresth GATE by Royyy",
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    doubts: db.doubts,
+    formulas: db.formulas,
+    mistakes: db.mistakes,
+    library: db.library,
+    weightages: db.weightages,
+    revisions: db.revisions,
+    drills: db.drills
+  };
+  try {
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = "shresth-gate-backup-" + stamp + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast("Exported JSON backup (schema v" + SCHEMA_VERSION + ").");
+  } catch(e) {
+    toast("Export failed: " + (e && e.message ? e.message : "unknown error"), true);
+  }
+}
+
+function handleImportFile(file){
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var parsed;
+    try {
+      parsed = JSON.parse(String(reader.result || ""));
+    } catch(e) {
+      showStorageBanner("Invalid JSON file — could not parse backup.", "bad");
+      return;
+    }
+    if(!hasAnyRecognizedCollection(parsed)){
+      showStorageBanner("Unrecognized backup file (missing expected collections).", "bad");
+      return;
+    }
+    var srcVer = Number(parsed.schemaVersion);
+    if(Number.isFinite(srcVer) && srcVer > SCHEMA_VERSION){
+      showStorageBanner("This backup uses schema v" + srcVer + ", which is newer than this app (v" + SCHEMA_VERSION + "). Please update the app.", "bad");
+      return;
+    }
+    pendingImportData = migrateData(parsed);
+    var verNote = Number.isFinite(srcVer) ? ("v" + srcVer) : "v1 / legacy";
+    var summary = pendingImportData.doubts.length + " doubts, " +
+      pendingImportData.formulas.length + " formulas, " +
+      pendingImportData.mistakes.length + " mistakes, " +
+      pendingImportData.library.length + " library items, " +
+      pendingImportData.weightages.length + " weightages, " +
+      pendingImportData.revisions.length + " revisions, " +
+      pendingImportData.drills.length + " drills";
+
+    var slot = $("bannerSlot");
+    slot.innerHTML = '<div class="banner info">' +
+      '<b>Ready to import backup (' + esc(verNote) + ' → v' + SCHEMA_VERSION + '):</b> ' + esc(summary) + '.' +
+      '<div class="btn-row-tight" style="margin-top:8px">' +
+      '<button type="button" class="btn small alt" id="btnImportMerge">Merge with current</button>' +
+      '<button type="button" class="btn small bad" id="btnImportReplace">Replace all data</button>' +
+      '<button type="button" class="btn small ghost" id="btnImportCancel">Cancel</button>' +
+      '</div></div>';
+
+    $("btnImportMerge").addEventListener("click", function(){
+      applyImport("merge");
+    });
+    $("btnImportReplace").addEventListener("click", function(){
+      if(!confirm("Replace ALL current data with this backup? This cannot be undone unless you exported first.")) return;
+      applyImport("replace");
+    });
+    $("btnImportCancel").addEventListener("click", function(){
+      pendingImportData = null;
+      slot.innerHTML = "";
+    });
+  };
+  reader.onerror = function(){
+    showStorageBanner("Could not read selected file.", "bad");
+  };
+  reader.readAsText(file);
+}
+
+function mergeById(existing, incoming){
+  var seen = {};
+  var merged = existing.slice();
+  existing.forEach(function(item){ if(item && item.id) seen[item.id] = true; });
+  var added = 0;
+  incoming.forEach(function(item){
+    if(item && item.id && !seen[item.id]){
+      seen[item.id] = true;
+      merged.push(item);
+      added++;
+    }
+  });
+  return { list: merged, added: added };
+}
+
+function applyImport(mode){
+  if(!pendingImportData) return;
+  var imp = pendingImportData;
+  pendingImportData = null;
+  $("bannerSlot").innerHTML = "";
+
+  if(mode === "replace"){
+    db = imp;
+    cancelDoubtEdit();
+    clearInlineEdits();
+    save();
+    renderAll();
+    toast("Backup restored (replaced existing data).");
+  } else {
+    var added = 0;
+    ["doubts","formulas","mistakes","library","weightages","revisions","drills"].forEach(function(k){
+      var res = mergeById(db[k], imp[k]);
+      db[k] = res.list;
+      added += res.added;
+    });
+    save();
+    renderAll();
+    toast("Merged backup — added " + added + " new item(s).");
+  }
+}
+
+// Fill selects
+function fillSelectOptions(id, items, allLabel){
+  var el = $(id);
+  if(!el) return;
+  var prev = el.value;
+  el.innerHTML = (allLabel ? '<option value="">' + esc(allLabel) + '</option>' : "") +
+    items.map(function(s){ return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join("");
+  if(prev && Array.prototype.some.call(el.options, function(o){ return o.value === prev; })){
+    el.value = prev;
+  }
+}
+
+["subject","libSubject","wSubject","fSubject","mSubject"].forEach(function(id){ fillSelectOptions(id, SUBJECTS, ""); });
+fillSelectOptions("dFilterSubject", SUBJECTS, "All subjects");
+fillSelectOptions("libFilterSubject", SUBJECTS, "All subjects");
+fillSelectOptions("fFilter", SUBJECTS, "All subjects");
+fillSelectOptions("mFilterSubject", SUBJECTS, "All subjects");
+fillSelectOptions("mFilterType", MISTAKE_TYPES, "All mistake types");
+fillSelectOptions("drillSubject", SUBJECTS, "General / Mixed");
+
+// Topic autocomplete
+function updateTopicSuggestions(preferredSubject){
+  var dl = $("topicSuggestions");
+  if(!dl) return;
+  var map = {};
+  function add(topic, priority){
+    var clean = String(topic || "").trim();
+    if(!clean) return;
+    var key = normTopic(clean);
+    if(!map[key] || priority > map[key].priority){
+      map[key] = { label: clean, priority: priority };
+    }
+  }
+  // Prioritize user's own topics in the active subject, then other user topics, then curated GATE ME topics
+  var addUser = function(item){
+    if(!item || !item.topic) return;
+    add(item.topic, item.subject === preferredSubject ? 4 : 3);
+  };
+  db.doubts.forEach(addUser);
+  db.mistakes.forEach(addUser);
+  db.weightages.forEach(addUser);
+
+  if(preferredSubject && DEFAULT_TOPICS_BY_SUBJECT[preferredSubject]){
+    DEFAULT_TOPICS_BY_SUBJECT[preferredSubject].forEach(function(t){ add(t, 2); });
+  }
+  SUBJECTS.forEach(function(s){
+    (DEFAULT_TOPICS_BY_SUBJECT[s] || []).forEach(function(t){ add(t, 1); });
+  });
+
+  var items = Object.keys(map).map(function(k){ return map[k]; }).sort(function(a, b){
+    if(b.priority !== a.priority) return b.priority - a.priority;
+    return a.label.localeCompare(b.label);
+  });
+
+  dl.innerHTML = items.map(function(it){ return '<option value="' + esc(it.label) + '"></option>'; }).join("");
+}
+
+function wireTopicAutocomplete(inputId, subjectId){
+  var inp = $(inputId);
+  if(!inp) return;
+  inp.addEventListener("focus", function(){
+    var sel = $(subjectId);
+    updateTopicSuggestions(sel ? sel.value : "");
+  });
+}
+wireTopicAutocomplete("topic", "subject");
+wireTopicAutocomplete("wTopic", "wSubject");
+wireTopicAutocomplete("mTopic", "mSubject");
+wireTopicAutocomplete("fNote", "fSubject");
+
+// ME symbol toolbar
+function buildSymbolToolbars(){
+  document.querySelectorAll(".sym-toolbar").forEach(function(bar){
+    bar.innerHTML = ME_SYMBOLS.map(function(sym){
+      return '<button type="button" class="sym-btn" data-sym="' + esc(sym) + '" title="Insert ' + esc(sym) + '">' + esc(sym) + '</button>';
+    }).join("");
+    bar.addEventListener("mousedown", function(e){
+      if(e.target.closest(".sym-btn")) e.preventDefault();
+    });
+    bar.addEventListener("click", function(e){
+      var btn = e.target.closest(".sym-btn");
+      if(!btn) return;
+      var scope = bar.dataset.scope;
+      var target = lastFocusedInput[scope];
+      if(!target || !document.body.contains(target)){
+        target = scope === "solve" ? $("formulasUsed") : $("fText");
+      }
+      insertAtCursor(target, btn.dataset.sym);
+    });
+  });
+
+  // Track last focused text field per scope
+  $("solve").addEventListener("focusin", function(e){
+    var el = e.target;
+    if(el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && el.type === "text")) && el.id !== "search"){
+      lastFocusedInput.solve = el;
+    }
+  });
+  $("formulas").addEventListener("focusin", function(e){
+    var el = e.target;
+    if(el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && el.type === "text")) && el.id !== "fSearch"){
+      lastFocusedInput.formulas = el;
+    }
+  });
+}
+
+function insertAtCursor(el, text){
+  if(!el) return;
+  el.focus();
+  var start = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
+  var end = typeof el.selectionEnd === "number" ? el.selectionEnd : el.value.length;
+  var before = el.value.slice(0, start);
+  var after = el.value.slice(end);
+  el.value = before + text + after;
+  var pos = start + text.length;
+  if(typeof el.setSelectionRange === "function"){
+    el.setSelectionRange(pos, pos);
+  }
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+// Navigation tabs
+function switchTab(tabName){
+  document.querySelectorAll("#tabs button").forEach(function(x){
+    x.classList.toggle("active", x.dataset.tab === tabName);
+  });
+  document.querySelectorAll("section").forEach(function(x){
+    x.classList.toggle("active", x.id === tabName);
+  });
+  renderAll();
+}
+document.querySelectorAll("#tabs button").forEach(function(b){
+  b.addEventListener("click", function(){ switchTab(b.dataset.tab); });
+});
+
+// Toggleable reveal helper
+function toggleReveal(btn, boxId){
+  var el = $(boxId);
+  if(!el) return;
+  var open = el.classList.toggle("open");
+  if(btn){
+    btn.classList.toggle("toggled", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+}
+
+// Helper: find doubt by ID
+function getDoubt(id){
+  for(var i = 0; i < db.doubts.length; i++){
+    if(db.doubts[i].id === id) return db.doubts[i];
+  }
+  return null;
+}
+
+// Add/link formulas (with automatic deduplication)
+function upsertFormula(subject, text, note, doubtId){
+  var cleanText = String(text || "").trim();
+  if(!cleanText) return { status: "empty" };
+  var cleanNote = String(note || "").trim();
+  var key = normFormula(cleanText);
+  var existing = null;
+  for(var i = 0; i < db.formulas.length; i++){
+    var f = db.formulas[i];
+    if(f.subject === subject && normFormula(f.text) === key){
+      existing = f;
+      break;
+    }
+  }
+  if(existing){
+    var changed = false;
+    if(doubtId && existing.doubtIds.indexOf(doubtId) < 0){
+      existing.doubtIds.push(doubtId);
+      changed = true;
+    }
+    if(cleanNote && !existing.note){
+      existing.note = cleanNote;
+      changed = true;
+    } else if(cleanNote && existing.note && normTopic(existing.note).indexOf(normTopic(cleanNote)) < 0){
+      existing.note = existing.note + " · " + cleanNote;
+      changed = true;
+    }
+    return { status: "dup", item: existing, changed: changed };
+  }
+  var item = {
+    id: uid(),
+    subject: subject,
+    text: cleanText,
+    note: cleanNote,
+    doubtIds: doubtId ? [doubtId] : [],
+    created: Date.now()
+  };
+  db.formulas.unshift(item);
+  return { status: "created", item: item };
+}
+
+function countFormulaDuplicates(){
+  var seen = {};
+  var dups = 0;
+  db.formulas.forEach(function(f){
+    var k = f.subject + "||" + normFormula(f.text);
+    if(seen[k]) dups++;
+    else seen[k] = true;
+  });
+  return dups;
+}
+
+function dedupeFormulas(){
+  var byKey = {};
+  var kept = [];
+  var mergedCount = 0;
+
+  db.formulas.forEach(function(f){
+    var k = f.subject + "||" + normFormula(f.text);
+    if(!byKey[k]){
+      var copy = {
+        id: f.id,
+        subject: f.subject,
+        text: f.text.trim(),
+        note: f.note.trim(),
+        doubtIds: f.doubtIds ? f.doubtIds.slice() : [],
+        created: f.created || Date.now()
+      };
+      byKey[k] = copy;
+      kept.push(copy);
+    } else {
+      mergedCount++;
+      var target = byKey[k];
+      if(f.note && f.note.trim()){
+        var existingNotes = target.note ? target.note.split(/\s*·\s*/).map(normTopic) : [];
+        f.note.split(/\s*·\s*/).forEach(function(part){
+          var p = part.trim();
+          if(p && existingNotes.indexOf(normTopic(p)) < 0){
+            target.note = target.note ? (target.note + " · " + p) : p;
+            existingNotes.push(normTopic(p));
+          }
+        });
+      }
+      toArr(f.doubtIds).forEach(function(did){
+        if(target.doubtIds.indexOf(did) < 0) target.doubtIds.push(did);
+      });
+    }
+  });
+
+  if(mergedCount === 0){
+    toast("No duplicate formulas found.");
+    return;
+  }
+  db.formulas = kept;
+  save();
+  renderAll();
+  toast("Merged " + mergedCount + " duplicate formula(s), preserving notes & backlinks.");
+}
+
+// Clear inline edits helper
+function clearInlineEdits(){
+  editingFormulaId = null;
+  editingLibraryId = null;
+  editingWeightageId = null;
+  editingMistakeId = null;
+}
+
+// SOLVE TAB: Save / Edit / Delete Doubts
 function saveDoubt(){
-var q=$("q").value.trim();if(!q){alert("Type or paste the question first.");return;}
-var d={id:uid(),q:q,subject:$("subject").value,topic:$("topic").value.trim(),difficulty:$("difficulty").value,
-timeNote:$("timeNote").value.trim(),hint:$("hint").value.trim(),formulaHint:$("formulaHint").value.trim(),
-solution:$("solution").value.trim(),source:$("source").value.trim(),weightage:$("weightage").value.trim(),created:Date.now()};
-db.doubts.unshift(d);
-$("formulasUsed").value.split("\n").map(function(s){return s.trim();}).filter(Boolean).forEach(function(f){
-db.formulas.unshift({id:uid(),subject:d.subject,text:f,note:d.topic});});
-[1,7,30].forEach(function(days){db.revisions.push({id:uid(),doubtId:d.id,due:Date.now()+days*86400000,stage:days+"-day",done:false});});
-save();["q","topic","timeNote","hint","formulaHint","solution","formulasUsed","source","weightage"].forEach(function(id){$(id).value="";});
-renderAll();alert("Saved. Revision scheduled for 1, 7 and 30 days.");
-}
-function reveal(id,level){var el=$(id+"-"+level);if(el)el.style.display="block";}
-function deleteDoubt(id){if(!confirm("Delete this doubt and its revisions?"))return;
-db.doubts=db.doubts.filter(function(d){return d.id!==id;});
-db.revisions=db.revisions.filter(function(r){return r.doubtId!==id;});save();renderAll();}
-function renderDoubts(){
-var term=($("search").value||"").toLowerCase();
-var list=db.doubts.filter(function(d){return !term||(d.q+" "+d.topic+" "+d.subject).toLowerCase().indexOf(term)>=0;});
-$("doubts").innerHTML=list.length?list.map(function(d){
-return '<div class="card" style="background:var(--card2)"><span class="pill '+esc(d.difficulty)+'">'+esc(d.difficulty)+'</span>'+
-'<span class="pill tag">'+esc(d.subject)+'</span>'+(d.topic?'<span class="pill tag">'+esc(d.topic)+"</span>":"")+
-'<p class="pre"><b>'+esc(d.q)+"</b></p>"+
-(d.source?'<p class="meta">Source: '+esc(d.source)+"</p>":"")+
-(d.timeNote?'<p class="meta">⏱ '+esc(d.timeNote)+"</p>":"")+
-(d.weightage?'<p class="meta">📊 Weightage: '+esc(d.weightage)+"</p>":"")+
-'<button class="btn small alt" onclick="reveal(\''+d.id+'\',\'h1\')">Hint</button>'+
-'<button class="btn small alt" onclick="reveal(\''+d.id+'\',\'h2\')">Formula hint</button>'+
-'<button class="btn small" onclick="reveal(\''+d.id+'\',\'sol\')">Full solution</button>'+
-'<button class="btn small ghost" onclick="deleteDoubt(\''+d.id+'\')">Delete</button>'+
-'<div class="hintbox pre" id="'+d.id+'-h1">💡 '+esc(d.hint||"No hint saved.")+"</div>"+
-'<div class="hintbox pre" id="'+d.id+'-h2">🧮 '+esc(d.formulaHint||"No formula hint saved.")+"</div>"+
-'<div class="hintbox pre" id="'+d.id+'-sol">'+esc(d.solution||"No solution saved yet.")+"</div></div>";
-}).join(""):'<div class="empty">No doubts yet. Save your first one above.</div>';
-}
-function addLibrary(){var t=$("libTitle").value.trim();if(!t){alert("Give it a title.");return;}
-db.library.unshift({id:uid(),subject:$("libSubject").value,type:$("libType").value,title:t,detail:$("libDetail").value.trim()});
-save();$("libTitle").value="";$("libDetail").value="";renderAll();}
-function addWeightage(){var t=$("wTopic").value.trim();if(!t){alert("Enter a topic.");return;}
-db.weightages.unshift({id:uid(),subject:$("wSubject").value,topic:t,note:$("wNote").value.trim()});
-save();$("wTopic").value="";$("wNote").value="";renderAll();}
-function renderLibrary(){
-$("libraryList").innerHTML=db.library.length?SUBJECTS.map(function(s){
-var items=db.library.filter(function(i){return i.subject===s;});if(!items.length)return "";
-return "<h4>📁 "+esc(s)+"</h4>"+items.map(function(i){
-return '<p><span class="pill tag">'+esc(i.type)+"</span><b>"+esc(i.title)+"</b>"+
-(i.detail?' <span class="meta">— '+esc(i.detail)+"</span>":"")+
-' <button class="btn small ghost" onclick="delItem(\'library\',\''+i.id+'\')">✕</button></p>';}).join("");
-}).join(""):'<div class="empty">Library is empty. Add PYQs, textbooks, notes and syllabus per subject.</div>';
-$("weightages").innerHTML=db.weightages.map(function(w){
-return '<p><span class="pill tag">'+esc(w.subject)+"</span><b>"+esc(w.topic)+"</b> — "+esc(w.note)+
-' <button class="btn small ghost" onclick="delItem(\'weightages\',\''+w.id+'\')">✕</button></p>';}).join("");
-}
-function addFormula(){var t=$("fText").value.trim();if(!t){alert("Enter the formula.");return;}
-db.formulas.unshift({id:uid(),subject:$("fSubject").value,text:t,note:$("fNote").value.trim()});
-save();$("fText").value="";$("fNote").value="";renderAll();}
-function renderFormulas(){var f=$("fFilter").value;
-var list=db.formulas.filter(function(x){return !f||x.subject===f;});
-$("formulaList").innerHTML=list.length?list.map(function(x){
-return '<p><span class="pill tag">'+esc(x.subject)+'</span><b class="pre">'+esc(x.text)+"</b>"+
-(x.note?' <span class="meta">— '+esc(x.note)+"</span>":"")+
-' <button class="btn small ghost" onclick="delItem(\'formulas\',\''+x.id+'\')">✕</button></p>';}).join("")
-:'<div class="empty">No formula cards yet — they auto-save from doubts too.</div>';}
-function addMistake(){var t=$("mTopic").value.trim();if(!t){alert("Enter the topic.");return;}
-db.mistakes.unshift({id:uid(),subject:$("mSubject").value,topic:t,type:$("mType").value,note:$("mNote").value.trim(),created:Date.now()});
-save();$("mTopic").value="";$("mNote").value="";renderAll();}
-function renderMistakes(){
-var counts={};db.mistakes.forEach(function(m){var k=m.subject+" · "+m.topic;counts[k]=(counts[k]||0)+1;});
-var weak=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).slice(0,5);
-$("mistakeStats").innerHTML=weak.length?weak.map(function(k){return "<p>⚠️ <b>"+esc(k)+"</b> — "+counts[k]+" mistake(s)</p>";}).join("")
-:'<div class="empty">No mistakes logged yet.</div>';
-$("mistakeList").innerHTML=db.mistakes.map(function(m){
-return '<p><span class="pill tag">'+esc(m.type)+"</span><b>"+esc(m.subject)+" · "+esc(m.topic)+"</b>"+
-(m.note?'<br><span class="meta pre">'+esc(m.note)+"</span>":"")+
-' <button class="btn small ghost" onclick="delItem(\'mistakes\',\''+m.id+'\')">✕</button></p>';}).join("");
-}
-function renderRevisions(){
-var now=Date.now();
-var list=db.revisions.filter(function(r){return !r.done;}).sort(function(a,b){return a.due-b.due;});
-$("revisionList").innerHTML=list.length?list.map(function(r){
-var d=db.doubts.filter(function(x){return x.id===r.doubtId;})[0];if(!d)return "";
-var due=r.due<=now;
-return '<div class="card" style="background:var(--card2)"><span class="pill '+(due?"Hard":"Easy")+'">'+
-(due?"DUE NOW":new Date(r.due).toLocaleDateString())+'</span><span class="pill tag">'+esc(r.stage)+' retest</span>'+
-'<span class="pill tag">'+esc(d.subject)+(d.topic?" · "+esc(d.topic):"")+'</span>'+
-'<p class="pre"><b>'+esc(d.q)+'</b></p>'+
-'<button class="btn small" onclick="doneRevision(\''+r.id+'\')">Retested ✓ mark done</button></div>';
-}).join(""):'<div class="empty">Nothing to revise. Save a doubt and it will come back in 1, 7 and 30 days.</div>';
-}
-function doneRevision(id){db.revisions.forEach(function(r){if(r.id===id)r.done=true;});save();renderAll();}
-function delItem(coll,id){db[coll]=db[coll].filter(function(x){return x.id!==id;});save();renderAll();}
+  var q = $("q").value.trim();
+  if(!q){ toast("Type or paste the question first.", true); $("q").focus(); return; }
 
-var drillTimer=null,drillEnd=0,drillStart=0;
-function fmt(ms){var s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
-function startDrill(){stopDrill(false);var mins=parseFloat($("drillMins").value)||9;
-drillStart=Date.now();drillEnd=drillStart+mins*60000;
-drillTimer=setInterval(function(){var left=drillEnd-Date.now();$("timer").textContent=fmt(left);
-if(left<=0){stopDrill(true);alert("Time up! Drill logged.");}},250);
-$("timer").textContent=fmt(mins*60000);}
-function stopDrill(log){if(drillTimer){clearInterval(drillTimer);drillTimer=null;
-if(log&&drillStart){db.drills.unshift({id:uid(),label:$("drillLabel").value.trim()||"Drill",
-minutes:Math.round((Date.now()-drillStart)/6000)/10,when:Date.now()});save();renderDrills();}drillStart=0;}}
-function renderDrills(){$("drillLog").innerHTML=db.drills.slice(0,10).map(function(d){
-return '<p class="meta">⏱ '+esc(d.label)+" — "+d.minutes+" min · "+new Date(d.when).toLocaleString()+"</p>";}).join("");}
+  var subject = $("subject").value;
+  var topic = $("topic").value.trim();
+  var qType = $("qType").value;
+  var marks = $("marks").value;
+  var difficulty = $("difficulty").value;
+  var timeNote = $("timeNote").value.trim();
+  var hint = $("hint").value.trim();
+  var formulaHint = $("formulaHint").value.trim();
+  var solution = $("solution").value.trim();
+  var source = $("source").value.trim();
+  var weightage = $("weightage").value.trim();
+  var formulaLines = $("formulasUsed").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+
+  var linkedAdded = 0, linkedDups = 0;
+
+  if(editingDoubtId){
+    var target = getDoubt(editingDoubtId);
+    if(target){
+      target.q = q;
+      target.subject = subject;
+      target.topic = topic;
+      target.qType = qType;
+      target.marks = marks;
+      target.difficulty = difficulty;
+      target.timeNote = timeNote;
+      target.hint = hint;
+      target.formulaHint = formulaHint;
+      target.solution = solution;
+      target.source = source;
+      target.weightage = weightage;
+      target.updated = Date.now();
+      formulaLines.forEach(function(line){
+        var r = upsertFormula(subject, line, topic, target.id);
+        if(r.status === "created") linkedAdded++;
+        else if(r.status === "dup") linkedDups++;
+      });
+      cancelDoubtEdit();
+      save();
+      renderAll();
+      toast("Doubt updated." + (linkedAdded || linkedDups ? " Formulas: +" + linkedAdded + " new, " + linkedDups + " linked/merged." : ""));
+      return;
+    }
+    cancelDoubtEdit();
+  }
+
+  var d = {
+    id: uid(),
+    q: q,
+    subject: subject,
+    topic: topic,
+    qType: qType,
+    marks: marks,
+    difficulty: difficulty,
+    timeNote: timeNote,
+    hint: hint,
+    formulaHint: formulaHint,
+    solution: solution,
+    source: source,
+    weightage: weightage,
+    created: Date.now(),
+    updated: 0
+  };
+  db.doubts.unshift(d);
+
+  formulaLines.forEach(function(line){
+    var r = upsertFormula(d.subject, line, d.topic, d.id);
+    if(r.status === "created") linkedAdded++;
+    else if(r.status === "dup") linkedDups++;
+  });
+
+  [1, 7, 30].forEach(function(days){
+    db.revisions.push({
+      id: uid(),
+      doubtId: d.id,
+      due: Date.now() + days * DAY_MS,
+      stage: days + "-day",
+      done: false,
+      intervalDays: days,
+      ease: 2.5,
+      reps: 0,
+      lapses: 0,
+      lastGrade: "",
+      lastReviewed: 0
+    });
+  });
+
+  save();
+  ["q","topic","timeNote","hint","formulaHint","solution","formulasUsed","source","weightage"].forEach(function(id){ $(id).value = ""; });
+  renderAll();
+  var extra = (linkedAdded || linkedDups) ? " · Formulas: " + linkedAdded + " saved" + (linkedDups ? ", " + linkedDups + " deduped/linked" : "") : "";
+  toast("Saved! Revision set for 1 / 7 / 30 days" + extra + ".");
+}
+
+function startDoubtEdit(id){
+  var d = getDoubt(id);
+  if(!d) return;
+  editingDoubtId = d.id;
+  $("q").value = d.q;
+  $("subject").value = SUBJECTS.indexOf(d.subject) >= 0 ? d.subject : SUBJECTS[0];
+  $("topic").value = d.topic;
+  $("qType").value = d.qType || "MCQ";
+  $("marks").value = d.marks || "";
+  $("difficulty").value = d.difficulty || "Medium";
+  $("timeNote").value = d.timeNote;
+  $("hint").value = d.hint;
+  $("formulaHint").value = d.formulaHint;
+  $("solution").value = d.solution;
+  $("formulasUsed").value = "";
+  $("source").value = d.source;
+  $("weightage").value = d.weightage;
+  $("doubtFormTitle").textContent = "Editing doubt";
+  $("btnSaveDoubt").textContent = "Update doubt";
+  $("btnCancelDoubtEdit").hidden = false;
+  $("doubtFormCard").classList.add("editing-card");
+  switchTab("solve");
+  $("doubtFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function cancelDoubtEdit(){
+  editingDoubtId = null;
+  $("doubtFormTitle").textContent = "New doubt";
+  $("btnSaveDoubt").textContent = "Save doubt + schedule revision (1 / 7 / 30 days)";
+  $("btnCancelDoubtEdit").hidden = true;
+  $("doubtFormCard").classList.remove("editing-card");
+  ["q","topic","timeNote","hint","formulaHint","solution","formulasUsed","source","weightage"].forEach(function(id){ $(id).value = ""; });
+  $("qType").value = "MCQ";
+  $("marks").value = "";
+  $("difficulty").value = "Medium";
+}
+
+function deleteDoubt(id){
+  if(!confirm("Delete this doubt and its revision entries?")) return;
+  if(editingDoubtId === id) cancelDoubtEdit();
+  db.doubts = db.doubts.filter(function(d){ return d.id !== id; });
+  db.revisions = db.revisions.filter(function(r){ return r.doubtId !== id; });
+  // Remove orphaned backlinks from formulas
+  db.formulas.forEach(function(f){
+    if(f.doubtIds && f.doubtIds.indexOf(id) >= 0){
+      f.doubtIds = f.doubtIds.filter(function(x){ return x !== id; });
+    }
+  });
+  save();
+  renderAll();
+  toast("Doubt deleted.");
+}
+
+function jumpToDoubt(doubtId){
+  if(!getDoubt(doubtId)){
+    toast("Linked doubt no longer exists.", true);
+    return;
+  }
+  // Reset solve filters so target card is definitely visible
+  $("search").value = "";
+  $("dFilterSubject").value = "";
+  $("dFilterDiff").value = "";
+  $("dFilterType").value = "";
+  $("dFilterMarks").value = "";
+  switchTab("solve");
+  setTimeout(function(){
+    var card = document.querySelector('[data-doubt-card="' + doubtId + '"]');
+    if(card){
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.remove("highlight-pulse");
+      void card.offsetWidth;
+      card.classList.add("highlight-pulse");
+    }
+  }, 50);
+}
+
+function renderDoubts(){
+  var term = ($("search").value || "").trim().toLowerCase();
+  var fSubj = $("dFilterSubject").value;
+  var fDiff = $("dFilterDiff").value;
+  var fType = $("dFilterType").value;
+  var fMarks = $("dFilterMarks").value;
+  var sortBy = $("dSort").value || "newest";
+
+  var hasFilters = Boolean(term || fSubj || fDiff || fType || fMarks);
+  $("btnClearDoubtFilters").hidden = !hasFilters;
+
+  var list = db.doubts.filter(function(d){
+    if(fSubj && d.subject !== fSubj) return false;
+    if(fDiff && d.difficulty !== fDiff) return false;
+    if(fType && (d.qType || "MCQ") !== fType) return false;
+    if(fMarks && String(d.marks || "") !== fMarks) return false;
+    if(!term) return true;
+    var hay = [d.q, d.topic, d.subject, d.qType, d.marks ? (d.marks + " mark") : "", d.difficulty, d.source, d.timeNote, d.hint, d.formulaHint, d.solution, d.weightage].join(" ").toLowerCase();
+    return hay.indexOf(term) >= 0;
+  });
+
+  var diffRank = { Hard: 3, Medium: 2, Easy: 1 };
+  list.sort(function(a, b){
+    if(sortBy === "oldest") return (a.created || 0) - (b.created || 0);
+    if(sortBy === "hard") return (diffRank[b.difficulty] || 0) - (diffRank[a.difficulty] || 0) || (b.created - a.created);
+    if(sortBy === "easy") return (diffRank[a.difficulty] || 0) - (diffRank[b.difficulty] || 0) || (b.created - a.created);
+    if(sortBy === "subject") return a.subject.localeCompare(b.subject) || (b.created - a.created);
+    return (b.created || 0) - (a.created || 0);
+  });
+
+  $("doubtCountMeta").textContent = "Showing " + list.length + " of " + db.doubts.length;
+
+  $("doubts").innerHTML = list.length ? list.map(function(d){
+    var qt = d.qType || "MCQ";
+    var mk = d.marks ? '<span class="pill marks-pill">' + esc(d.marks) + 'M</span>' : "";
+    return '<div class="subcard" data-doubt-card="' + esc(d.id) + '">' +
+      '<div class="pill-row">' +
+        '<span class="pill ' + esc(d.difficulty) + '">' + esc(d.difficulty) + '</span>' +
+        '<span class="pill type-' + esc(qt) + '">' + esc(qt) + '</span>' + mk +
+        '<span class="pill tag">' + esc(d.subject) + '</span>' +
+        (d.topic ? '<span class="pill tag">' + esc(d.topic) + '</span>' : "") +
+      '</div>' +
+      '<p class="pre q-text">' + esc(d.q) + '</p>' +
+      (d.source ? '<p class="meta" style="margin:4px 0">Source: ' + esc(d.source) + '</p>' : "") +
+      (d.timeNote ? '<p class="meta" style="margin:4px 0">⏱ ' + esc(d.timeNote) + '</p>' : "") +
+      (d.weightage ? '<p class="meta" style="margin:4px 0">📊 Weightage: ' + esc(d.weightage) + '</p>' : "") +
+      '<p class="meta" style="margin:4px 0">Saved ' + esc(fmtDate(d.created)) + (d.updated ? ' · edited ' + esc(fmtDate(d.updated)) : "") + '</p>' +
+      '<div class="btn-row-tight">' +
+        '<button type="button" class="btn small alt" data-action="reveal" data-target="d-' + esc(d.id) + '-h1" aria-expanded="false">Hint</button>' +
+        '<button type="button" class="btn small alt" data-action="reveal" data-target="d-' + esc(d.id) + '-h2" aria-expanded="false">Formula hint</button>' +
+        '<button type="button" class="btn small good" data-action="reveal" data-target="d-' + esc(d.id) + '-sol" aria-expanded="false">Full solution</button>' +
+        '<button type="button" class="btn small ghost" data-action="edit-doubt" data-id="' + esc(d.id) + '">Edit</button>' +
+        '<button type="button" class="btn small ghost" data-action="del-doubt" data-id="' + esc(d.id) + '">Delete</button>' +
+      '</div>' +
+      '<div class="hintbox pre" id="d-' + esc(d.id) + '-h1">💡 ' + esc(d.hint || "No hint saved.") + '</div>' +
+      '<div class="hintbox h2 pre" id="d-' + esc(d.id) + '-h2">🧮 ' + esc(d.formulaHint || "No formula hint saved.") + '</div>' +
+      '<div class="hintbox sol pre" id="d-' + esc(d.id) + '-sol">' + esc(d.solution || "No solution saved yet.") + '</div>' +
+    '</div>';
+  }).join("") : '<div class="empty">' + (hasFilters ? "No doubts match your filters." : "No doubts yet. Save your first one above.") + '</div>';
+}
+
+// LIBRARY TAB
+function addLibrary(){
+  var title = $("libTitle").value.trim();
+  if(!title){ toast("Give it a title.", true); $("libTitle").focus(); return; }
+  db.library.unshift({
+    id: uid(),
+    subject: $("libSubject").value,
+    type: $("libType").value,
+    title: title,
+    detail: $("libDetail").value.trim(),
+    created: Date.now()
+  });
+  save();
+  $("libTitle").value = "";
+  $("libDetail").value = "";
+  renderAll();
+  toast("Added to library.");
+}
+
+function addWeightage(){
+  var topic = $("wTopic").value.trim();
+  if(!topic){ toast("Enter a topic.", true); $("wTopic").focus(); return; }
+  db.weightages.unshift({
+    id: uid(),
+    subject: $("wSubject").value,
+    topic: topic,
+    note: $("wNote").value.trim(),
+    created: Date.now()
+  });
+  save();
+  $("wTopic").value = "";
+  $("wNote").value = "";
+  renderAll();
+  toast("Saved weightage note.");
+}
+
+function renderLibrary(){
+  var libFilter = $("libFilterSubject").value;
+  var filtered = db.library.filter(function(i){ return !libFilter || i.subject === libFilter; });
+  var libTypes = ["PYQ","Textbook","Handwritten Notes","Syllabus"];
+
+  $("libraryList").innerHTML = filtered.length ? SUBJECTS.map(function(s){
+    var items = filtered.filter(function(i){ return i.subject === s; });
+    if(!items.length) return "";
+    return "<h4>📁 " + esc(s) + " (" + items.length + ")</h4>" + items.map(function(i){
+      if(editingLibraryId === i.id){
+        return '<div class="item-row editing-card" data-lib-edit="' + esc(i.id) + '">' +
+          '<div class="row">' +
+            '<div><label>Subject</label><select data-field="subject">' + SUBJECTS.map(function(sub){ return '<option value="' + esc(sub) + '"' + (sub === i.subject ? " selected" : "") + '>' + esc(sub) + '</option>'; }).join("") + '</select></div>' +
+            '<div><label>Type</label><select data-field="type">' + libTypes.map(function(t){ return '<option value="' + esc(t) + '"' + (t === i.type ? " selected" : "") + '>' + esc(t) + '</option>'; }).join("") + '</select></div>' +
+          '</div>' +
+          '<label>Title</label><input data-field="title" value="' + esc(i.title) + '">' +
+          '<label>Detail</label><input data-field="detail" value="' + esc(i.detail) + '">' +
+          '<div class="btn-row-tight">' +
+            '<button type="button" class="btn small good" data-action="save-lib" data-id="' + esc(i.id) + '">Save</button>' +
+            '<button type="button" class="btn small ghost" data-action="cancel-lib">Cancel</button>' +
+          '</div></div>';
+      }
+      return '<div class="item-row"><div class="item-head">' +
+        '<div><span class="pill tag">' + esc(i.type) + '</span> <b>' + esc(i.title) + '</b>' +
+        (i.detail ? '<div class="meta" style="margin-top:3px">' + esc(i.detail) + '</div>' : "") + '</div>' +
+        '<div class="btn-row-tight" style="margin-top:0">' +
+          '<button type="button" class="btn small ghost" data-action="edit-lib" data-id="' + esc(i.id) + '">Edit</button>' +
+          '<button type="button" class="btn small ghost" data-action="del-item" data-coll="library" data-id="' + esc(i.id) + '">✕</button>' +
+        '</div></div></div>';
+    }).join("");
+  }).join("") : '<div class="empty">' + (libFilter ? "No entries in this subject folder." : "Library is empty. Add PYQs, textbooks, notes and syllabus per subject.") + '</div>';
+
+  $("weightages").innerHTML = db.weightages.length ? db.weightages.map(function(w){
+    if(editingWeightageId === w.id){
+      return '<div class="item-row editing-card" data-w-edit="' + esc(w.id) + '">' +
+        '<div class="row">' +
+          '<div><label>Subject</label><select data-field="subject">' + SUBJECTS.map(function(sub){ return '<option value="' + esc(sub) + '"' + (sub === w.subject ? " selected" : "") + '>' + esc(sub) + '</option>'; }).join("") + '</select></div>' +
+          '<div><label>Topic</label><input data-field="topic" list="topicSuggestions" value="' + esc(w.topic) + '"></div>' +
+        '</div>' +
+        '<label>Note</label><input data-field="note" value="' + esc(w.note) + '">' +
+        '<div class="btn-row-tight">' +
+          '<button type="button" class="btn small good" data-action="save-w" data-id="' + esc(w.id) + '">Save</button>' +
+          '<button type="button" class="btn small ghost" data-action="cancel-w">Cancel</button>' +
+        '</div></div>';
+    }
+    return '<div class="item-row"><div class="item-head">' +
+      '<div><span class="pill tag">' + esc(w.subject) + '</span> <b>' + esc(w.topic) + '</b>' +
+      (w.note ? ' <span class="meta">— ' + esc(w.note) + '</span>' : "") + '</div>' +
+      '<div class="btn-row-tight" style="margin-top:0">' +
+        '<button type="button" class="btn small ghost" data-action="edit-w" data-id="' + esc(w.id) + '">Edit</button>' +
+        '<button type="button" class="btn small ghost" data-action="del-item" data-coll="weightages" data-id="' + esc(w.id) + '">✕</button>' +
+      '</div></div></div>';
+  }).join("") : "";
+}
+
+// FORMULAS TAB (dedupe, backlink, edit, flashcard quiz)
+function addFormula(){
+  var text = $("fText").value.trim();
+  if(!text){ toast("Enter the formula.", true); $("fText").focus(); return; }
+  var res = upsertFormula($("fSubject").value, text, $("fNote").value.trim(), null);
+  save();
+  $("fText").value = "";
+  $("fNote").value = "";
+  renderAll();
+  if(res.status === "dup"){
+    toast("Duplicate skipped — merged note with existing card.");
+  } else {
+    toast("Formula card saved.");
+  }
+}
+
+function getFilteredFormulas(){
+  var fSubj = $("fFilter").value;
+  var fSearch = ($("fSearch").value || "").trim().toLowerCase();
+  return db.formulas.filter(function(x){
+    if(fSubj && x.subject !== fSubj) return false;
+    if(!fSearch) return true;
+    return (x.text + " " + x.note + " " + x.subject).toLowerCase().indexOf(fSearch) >= 0;
+  });
+}
+
+function startQuiz(shuffle){
+  var pool = getFilteredFormulas();
+  if(!pool.length){
+    toast("No formulas match the current filter to quiz.", true);
+    return;
+  }
+  var ids = pool.map(function(x){ return x.id; });
+  if(shuffle){
+    for(var i = ids.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
+    }
+  }
+  quizState.deck = ids;
+  quizState.idx = 0;
+  quizState.revealed = false;
+  quizState.knownIds = {};
+  quizState.againIds = {};
+  quizState.open = true;
+  renderQuiz();
+}
+
+function renderQuiz(){
+  var panel = $("flashQuizPanel");
+  var btn = $("btnToggleQuiz");
+  if(!panel) return;
+  panel.hidden = !quizState.open;
+  btn.textContent = quizState.open ? "✕ Close quiz" : "🃏 Flashcard quiz";
+  if(!quizState.open) return;
+
+  // Drop deleted IDs
+  quizState.deck = quizState.deck.filter(function(id){
+    return db.formulas.some(function(f){ return f.id === id; });
+  });
+  if(!quizState.deck.length){
+    panel.innerHTML = '<div class="subcard"><div class="empty">No formulas left in this deck.</div></div>';
+    return;
+  }
+  if(quizState.idx >= quizState.deck.length) quizState.idx = 0;
+  if(quizState.idx < 0) quizState.idx = quizState.deck.length - 1;
+
+  var curId = quizState.deck[quizState.idx];
+  var card = null;
+  for(var i = 0; i < db.formulas.length; i++){ if(db.formulas[i].id === curId){ card = db.formulas[i]; break; } }
+  if(!card) return;
+
+  var knownCount = Object.keys(quizState.knownIds).length;
+  var againCount = Object.keys(quizState.againIds).length;
+  var promptLabel = quizState.mode === "f2n" ? "FORMULA" : "NOTE / TOPIC";
+  var frontText = quizState.mode === "f2n" ? card.text : (card.note || "(No note — recall the formula)");
+  var backText = quizState.mode === "f2n" ? (card.note || "No note saved yet.") : card.text;
+
+  panel.innerHTML = '<div class="subcard">' +
+    '<div class="head-flex">' +
+      '<span class="meta"><b>Card ' + (quizState.idx + 1) + ' / ' + quizState.deck.length + '</b> · ✅ ' + knownCount + ' · ↻ ' + againCount + '</span>' +
+      '<div class="btn-row-tight" style="margin-top:0">' +
+        '<select id="quizModeSel" style="width:auto;padding:4px 8px;font-size:.78rem">' +
+          '<option value="f2n"' + (quizState.mode === "f2n" ? " selected" : "") + '>Formula → Note</option>' +
+          '<option value="n2f"' + (quizState.mode === "n2f" ? " selected" : "") + '>Note → Formula</option>' +
+        '</select>' +
+        '<button type="button" class="btn small ghost" id="btnQuizShuffle">Shuffle</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="flash-stage" id="flashStage" tabindex="0" role="button" aria-label="Reveal flashcard answer">' +
+      '<div class="pill-row"><span class="pill tag">' + esc(card.subject) + '</span><span class="pill marks-pill">' + promptLabel + '</span></div>' +
+      '<div class="flash-main pre">' + esc(frontText) + '</div>' +
+      (quizState.revealed
+        ? '<div class="flash-ans pre">' + esc(backText) + '</div>'
+        : '<div class="meta">Tap card to reveal answer</div>') +
+    '</div>' +
+    '<div class="btn-row">' +
+      '<button type="button" class="btn ghost" id="btnQuizPrev">← Prev</button>' +
+      '<button type="button" class="btn alt" id="btnQuizFlip">' + (quizState.revealed ? "Hide" : "Reveal") + '</button>' +
+      '<button type="button" class="btn warn" id="btnQuizAgain">Review ↻</button>' +
+      '<button type="button" class="btn good" id="btnQuizKnow">Got it ✓</button>' +
+      '<button type="button" class="btn ghost" id="btnQuizNext">Next →</button>' +
+    '</div>' +
+  '</div>';
+
+  $("quizModeSel").addEventListener("change", function(e){
+    quizState.mode = e.target.value;
+    quizState.revealed = false;
+    renderQuiz();
+  });
+  $("btnQuizShuffle").addEventListener("click", function(){ startQuiz(true); });
+  var flipFn = function(){ quizState.revealed = !quizState.revealed; renderQuiz(); };
+  $("flashStage").addEventListener("click", flipFn);
+  $("btnQuizFlip").addEventListener("click", flipFn);
+  $("btnQuizPrev").addEventListener("click", function(){ quizState.idx--; quizState.revealed = false; renderQuiz(); });
+  $("btnQuizNext").addEventListener("click", function(){ quizState.idx++; quizState.revealed = false; renderQuiz(); });
+  $("btnQuizKnow").addEventListener("click", function(){
+    quizState.knownIds[card.id] = true;
+    delete quizState.againIds[card.id];
+    quizState.idx++;
+    quizState.revealed = false;
+    renderQuiz();
+  });
+  $("btnQuizAgain").addEventListener("click", function(){
+    quizState.againIds[card.id] = true;
+    delete quizState.knownIds[card.id];
+    quizState.idx++;
+    quizState.revealed = false;
+    renderQuiz();
+  });
+}
+
+function renderFormulas(){
+  var dups = countFormulaDuplicates();
+  var dBtn = $("btnDedupeFormulas");
+  if(dBtn){
+    dBtn.textContent = dups > 0 ? ("Dedupe (" + dups + ")") : "Dedupe";
+    dBtn.className = "btn small " + (dups > 0 ? "warn" : "ghost");
+  }
+
+  var list = getFilteredFormulas();
+  $("formulaList").innerHTML = list.length ? list.map(function(x){
+    if(editingFormulaId === x.id){
+      return '<div class="item-row editing-card" data-f-edit="' + esc(x.id) + '">' +
+        '<div class="row">' +
+          '<div><label>Subject</label><select data-field="subject">' + SUBJECTS.map(function(sub){ return '<option value="' + esc(sub) + '"' + (sub === x.subject ? " selected" : "") + '>' + esc(sub) + '</option>'; }).join("") + '</select></div>' +
+          '<div><label>Note</label><input data-field="note" list="topicSuggestions" value="' + esc(x.note) + '"></div>' +
+        '</div>' +
+        '<label>Formula</label><input data-field="text" value="' + esc(x.text) + '">' +
+        '<div class="btn-row-tight">' +
+          '<button type="button" class="btn small good" data-action="save-f" data-id="' + esc(x.id) + '">Save</button>' +
+          '<button type="button" class="btn small ghost" data-action="cancel-f">Cancel</button>' +
+        '</div></div>';
+    }
+    var validLinks = toArr(x.doubtIds).filter(function(did){ return Boolean(getDoubt(did)); });
+    var linkBtns = validLinks.map(function(did, idx){
+      return '<button type="button" class="backlink" data-action="jump-doubt" data-id="' + esc(did) + '" title="Open source doubt in Solve tab">↗ Doubt ' + (validLinks.length > 1 ? (idx + 1) : "") + '</button>';
+    }).join(" ");
+    return '<div class="item-row"><div class="item-head">' +
+      '<div style="flex:1;min-width:180px">' +
+        '<div class="pill-row"><span class="pill tag">' + esc(x.subject) + '</span>' + linkBtns + '</div>' +
+        '<b class="pre" style="font-size:1rem">' + esc(x.text) + '</b>' +
+        (x.note ? '<div class="meta pre" style="margin-top:3px">' + esc(x.note) + '</div>' : "") +
+      '</div>' +
+      '<div class="btn-row-tight" style="margin-top:0">' +
+        '<button type="button" class="btn small ghost" data-action="edit-f" data-id="' + esc(x.id) + '">Edit</button>' +
+        '<button type="button" class="btn small ghost" data-action="del-item" data-coll="formulas" data-id="' + esc(x.id) + '">✕</button>' +
+      '</div></div></div>';
+  }).join("") : '<div class="empty">No formula cards match — add one below or save a doubt with formulas.</div>';
+
+  renderQuiz();
+}
+
+// MISTAKES TAB (Mistake DNA breakdown + normalised topics + edit + filters)
+function addMistake(){
+  var topic = $("mTopic").value.trim();
+  if(!topic){ toast("Enter the topic.", true); $("mTopic").focus(); return; }
+  db.mistakes.unshift({
+    id: uid(),
+    subject: $("mSubject").value,
+    topic: topic,
+    type: $("mType").value,
+    note: $("mNote").value.trim(),
+    created: Date.now()
+  });
+  save();
+  $("mTopic").value = "";
+  $("mNote").value = "";
+  renderAll();
+  toast("Mistake logged.");
+}
+
+function renderMistakes(){
+  var total = db.mistakes.length;
+
+  // DNA breakdown
+  if(!total){
+    $("mistakeStats").innerHTML = '<div class="empty">No mistakes logged yet.</div>';
+  } else {
+    var byType = {};
+    var bySubj = {};
+    var byTopic = {}; // normalised key -> { count, subject, labelVariants: {} }
+
+    db.mistakes.forEach(function(m){
+      byType[m.type] = (byType[m.type] || 0) + 1;
+      bySubj[m.subject] = (bySubj[m.subject] || 0) + 1;
+      var nt = normTopic(m.topic) || "(unspecified)";
+      var tk = m.subject + "||" + nt;
+      if(!byTopic[tk]) byTopic[tk] = { count: 0, subject: m.subject, norm: nt, variants: {} };
+      byTopic[tk].count++;
+      var disp = (m.topic || "").trim() || "(unspecified)";
+      byTopic[tk].variants[disp] = (byTopic[tk].variants[disp] || 0) + 1;
+    });
+
+    var typeRows = Object.keys(byType).sort(function(a, b){ return byType[b] - byType[a]; }).map(function(t){
+      var c = byType[t];
+      var pct = Math.round((c / total) * 100);
+      return '<div class="bar-row"><span>' + esc(t) + '</span>' +
+        '<div class="bar-track"><div class="bar-fill type" style="width:' + pct + '%"></div></div>' +
+        '<span class="meta"><b>' + c + '</b> (' + pct + '%)</span></div>';
+    }).join("");
+
+    var subjRows = Object.keys(bySubj).sort(function(a, b){ return bySubj[b] - bySubj[a]; }).map(function(s){
+      var c = bySubj[s];
+      var pct = Math.round((c / total) * 100);
+      return '<div class="bar-row"><span>' + esc(s) + '</span>' +
+        '<div class="bar-track"><div class="bar-fill subj" style="width:' + pct + '%"></div></div>' +
+        '<span class="meta"><b>' + c + '</b> (' + pct + '%)</span></div>';
+    }).join("");
+
+    var weak = Object.keys(byTopic).map(function(k){
+      var entry = byTopic[k];
+      var bestLabel = Object.keys(entry.variants).sort(function(a, b){ return entry.variants[b] - entry.variants[a]; })[0];
+      return { subject: entry.subject, topic: bestLabel, count: entry.count };
+    }).sort(function(a, b){ return b.count - a.count; }).slice(0, 6);
+
+    $("mistakeStats").innerHTML =
+      '<h4 style="margin-top:4px">By mistake type (' + total + ' total)</h4>' +
+      '<div class="bar-list">' + typeRows + '</div>' +
+      '<h4>By subject</h4>' +
+      '<div class="bar-list">' + subjRows + '</div>' +
+      '<h4>Top weak topics (normalised — tap to filter)</h4>' +
+      weak.map(function(w){
+        return '<div class="weak-item" data-action="filter-weak" data-subject="' + esc(w.subject) + '" data-topic="' + esc(w.topic) + '">' +
+          '<span>⚠️ <b>' + esc(w.subject) + '</b> · ' + esc(w.topic) + '</span>' +
+          '<span class="pill Hard">' + w.count + '</span></div>';
+      }).join("");
+  }
+
+  // Filters
+  var fSubj = $("mFilterSubject").value;
+  var fType = $("mFilterType").value;
+  var fSearch = ($("mSearch").value || "").trim().toLowerCase();
+  var hasFilter = Boolean(fSubj || fType || fSearch);
+  $("btnClearMistakeFilters").hidden = !hasFilter;
+
+  var filtered = db.mistakes.filter(function(m){
+    if(fSubj && m.subject !== fSubj) return false;
+    if(fType && m.type !== fType) return false;
+    if(!fSearch) return true;
+    return (m.topic + " " + m.note + " " + m.subject + " " + m.type).toLowerCase().indexOf(fSearch) >= 0;
+  });
+
+  $("mistakeList").innerHTML = filtered.length ? filtered.map(function(m){
+    if(editingMistakeId === m.id){
+      return '<div class="item-row editing-card" data-m-edit="' + esc(m.id) + '">' +
+        '<div class="row">' +
+          '<div><label>Subject</label><select data-field="subject">' + SUBJECTS.map(function(sub){ return '<option value="' + esc(sub) + '"' + (sub === m.subject ? " selected" : "") + '>' + esc(sub) + '</option>'; }).join("") + '</select></div>' +
+          '<div><label>Topic</label><input data-field="topic" list="topicSuggestions" value="' + esc(m.topic) + '"></div>' +
+        '</div>' +
+        '<label>Mistake type</label><select data-field="type">' + MISTAKE_TYPES.map(function(t){ return '<option value="' + esc(t) + '"' + (t === m.type ? " selected" : "") + '>' + esc(t) + '</option>'; }).join("") + '</select>' +
+        '<label>What went wrong / fix</label><textarea data-field="note">' + esc(m.note) + '</textarea>' +
+        '<div class="btn-row-tight">' +
+          '<button type="button" class="btn small good" data-action="save-m" data-id="' + esc(m.id) + '">Save</button>' +
+          '<button type="button" class="btn small ghost" data-action="cancel-m">Cancel</button>' +
+        '</div></div>';
+    }
+    return '<div class="item-row"><div class="item-head">' +
+      '<div style="flex:1;min-width:180px">' +
+        '<div class="pill-row"><span class="pill grade-Forgot">' + esc(m.type) + '</span><span class="pill tag">' + esc(m.subject) + '</span>' +
+        '<span class="meta">' + esc(fmtDate(m.created)) + '</span></div>' +
+        '<b>' + esc(m.topic) + '</b>' +
+        (m.note ? '<div class="meta pre" style="margin-top:3px">' + esc(m.note) + '</div>' : "") +
+      '</div>' +
+      '<div class="btn-row-tight" style="margin-top:0">' +
+        '<button type="button" class="btn small ghost" data-action="edit-m" data-id="' + esc(m.id) + '">Edit</button>' +
+        '<button type="button" class="btn small ghost" data-action="del-item" data-coll="mistakes" data-id="' + esc(m.id) + '">✕</button>' +
+      '</div></div></div>';
+  }).join("") : '<div class="empty">' + (hasFilter ? "No mistakes match your filter." : "No mistakes logged yet.") + '</div>';
+}
+
+// REVISION TAB (inline reveals + SM-2-lite 4-grade retest + due badge)
+function getValidRevisions(){
+  return db.revisions.filter(function(r){ return Boolean(getDoubt(r.doubtId)); });
+}
+
+function getDueCount(){
+  var now = Date.now();
+  return getValidRevisions().filter(function(r){ return !r.done && r.due <= now; }).length;
+}
+
+function updateRevisionBadge(){
+  var due = getDueCount();
+  var badge = $("revBadge");
+  if(!badge) return;
+  badge.textContent = String(due);
+  badge.hidden = due <= 0;
+}
+
+function gradeRevision(id, grade){
+  var r = null;
+  for(var i = 0; i < db.revisions.length; i++){
+    if(db.revisions[i].id === id){ r = db.revisions[i]; break; }
+  }
+  if(!r) return;
+  var now = Date.now();
+  var baseDays = Math.max(1, r.intervalDays || parseInt(r.stage, 10) || 1);
+  var ease = clamp(r.ease || 2.5, 1.3, 3.2);
+  var reps = r.reps || 0;
+  var lapses = r.lapses || 0;
+
+  r.done = true;
+  r.lastGrade = grade;
+  r.lastReviewed = now;
+
+  var futurePending = db.revisions.filter(function(x){
+    return !x.done && x.doubtId === r.doubtId && x.id !== r.id && x.due > now;
+  }).sort(function(a, b){ return a.due - b.due; });
+
+  var msg = "Graded " + grade;
+
+  if(grade === "Forgot"){
+    ease = clamp(ease - 0.2, 1.3, 3.2);
+    reps = 0;
+    lapses += 1;
+    var soonRetry = db.revisions.filter(function(x){
+      return !x.done && x.doubtId === r.doubtId && x.due <= now + 1.5 * DAY_MS;
+    })[0];
+    if(soonRetry){
+      soonRetry.due = now + DAY_MS;
+      soonRetry.stage = "Retry (1d)";
+      soonRetry.ease = ease;
+      soonRetry.reps = 0;
+      soonRetry.lapses = lapses;
+    } else {
+      db.revisions.push({
+        id: uid(),
+        doubtId: r.doubtId,
+        due: now + DAY_MS,
+        stage: "Retry (1d)",
+        done: false,
+        intervalDays: 1,
+        ease: ease,
+        reps: 0,
+        lapses: lapses,
+        lastGrade: "",
+        lastReviewed: 0
+      });
+    }
+    msg += " · retest scheduled in 1 day.";
+  } else if(grade === "Hard"){
+    ease = clamp(ease - 0.15, 1.3, 3.2);
+    reps += 1;
+    var hardDays = clamp(Math.round(baseDays * 1.2), 2, 120);
+    var nearPending = futurePending.filter(function(x){
+      return Math.abs((x.due - now) / DAY_MS - hardDays) <= 1.5;
+    })[0];
+    if(nearPending){
+      nearPending.due = now + hardDays * DAY_MS;
+      nearPending.intervalDays = hardDays;
+      nearPending.ease = ease;
+      nearPending.reps = reps;
+      nearPending.stage = hardDays + "-day (Hard)";
+    } else {
+      db.revisions.push({
+        id: uid(),
+        doubtId: r.doubtId,
+        due: now + hardDays * DAY_MS,
+        stage: hardDays + "-day (Hard)",
+        done: false,
+        intervalDays: hardDays,
+        ease: ease,
+        reps: reps,
+        lapses: lapses,
+        lastGrade: "",
+        lastReviewed: 0
+      });
+    }
+    msg += " · shorter retest in " + hardDays + " days.";
+  } else if(grade === "Good"){
+    reps += 1;
+    if(futurePending.length){
+      futurePending[0].ease = ease;
+      futurePending[0].reps = reps;
+      msg += " · next retest on " + fmtDate(futurePending[0].due) + ".";
+    } else {
+      var goodDays = baseDays <= 1 ? 7 : (baseDays <= 7 ? 30 : clamp(Math.round(baseDays * ease), 14, 180));
+      db.revisions.push({
+        id: uid(),
+        doubtId: r.doubtId,
+        due: now + goodDays * DAY_MS,
+        stage: goodDays + "-day",
+        done: false,
+        intervalDays: goodDays,
+        ease: ease,
+        reps: reps,
+        lapses: lapses,
+        lastGrade: "",
+        lastReviewed: 0
+      });
+      msg += " · next retest in " + goodDays + " days.";
+    }
+  } else if(grade === "Easy"){
+    ease = clamp(ease + 0.15, 1.3, 3.2);
+    reps += 1;
+    if(futurePending.length){
+      var np = futurePending[0];
+      var remDays = Math.max(1, (np.due - now) / DAY_MS);
+      var bump = Math.max(3, Math.round(remDays * 0.35));
+      np.due = np.due + bump * DAY_MS;
+      np.intervalDays = Math.max(np.intervalDays || 1, Math.round((np.due - now) / DAY_MS));
+      np.ease = ease;
+      np.reps = reps;
+      msg += " · pushed next retest +" + bump + "d to " + fmtDate(np.due) + ".";
+    } else {
+      var easyDays = clamp(Math.round(Math.max(baseDays, 14) * ease * 1.3), 21, 180);
+      db.revisions.push({
+        id: uid(),
+        doubtId: r.doubtId,
+        due: now + easyDays * DAY_MS,
+        stage: easyDays + "-day (Easy)",
+        done: false,
+        intervalDays: easyDays,
+        ease: ease,
+        reps: reps,
+        lapses: lapses,
+        lastGrade: "",
+        lastReviewed: 0
+      });
+      msg += " · next retest in " + easyDays + " days.";
+    }
+  }
+
+  save();
+  renderAll();
+  toast(msg);
+}
+
+function reopenRevision(id){
+  db.revisions.forEach(function(r){
+    if(r.id === id){ r.done = false; }
+  });
+  save();
+  renderAll();
+  toast("Moved back to pending.");
+}
+
+function renderRevisions(){
+  var now = Date.now();
+  var allValid = getValidRevisions();
+  var dueList = allValid.filter(function(r){ return !r.done && r.due <= now; });
+  var upList = allValid.filter(function(r){ return !r.done && r.due > now; });
+  var doneList = allValid.filter(function(r){ return r.done; });
+
+  $("revSummary").textContent = dueList.length + " due · " + upList.length + " upcoming · " + doneList.length + " done";
+
+  document.querySelectorAll("#revFilterBar .chip").forEach(function(ch){
+    var f = ch.dataset.rfilter;
+    ch.classList.toggle("active", f === revFilter);
+    var label = f === "pending" ? "All pending (" + (dueList.length + upList.length) + ")"
+      : f === "due" ? "Due now (" + dueList.length + ")"
+      : f === "upcoming" ? "Upcoming (" + upList.length + ")"
+      : "Completed (" + doneList.length + ")";
+    ch.textContent = label;
+  });
+
+  var list = revFilter === "due" ? dueList
+    : revFilter === "upcoming" ? upList
+    : revFilter === "done" ? doneList
+    : dueList.concat(upList);
+
+  if(revFilter === "done"){
+    list.sort(function(a, b){ return (b.lastReviewed || b.due) - (a.lastReviewed || a.due); });
+  } else {
+    list.sort(function(a, b){ return a.due - b.due; });
+  }
+
+  $("revisionList").innerHTML = list.length ? list.map(function(r){
+    var d = getDoubt(r.doubtId);
+    if(!d) return "";
+    var isDue = !r.done && r.due <= now;
+    var diffDays = Math.floor((now - r.due) / DAY_MS);
+    var statusBadge = r.done
+      ? '<span class="pill ' + (r.lastGrade ? ("grade-" + esc(r.lastGrade)) : "Easy") + '">' + esc(r.lastGrade ? ("Graded: " + r.lastGrade) : "Done") + '</span>'
+      : isDue
+        ? '<span class="pill Hard">' + (diffDays >= 1 ? ("OVERDUE " + diffDays + "d") : "DUE NOW") + '</span>'
+        : '<span class="pill Easy">In ' + Math.max(1, Math.ceil((r.due - now) / DAY_MS)) + 'd · ' + esc(fmtDate(r.due)) + '</span>';
+
+    var qt = d.qType || "MCQ";
+    var controls = r.done
+      ? '<div class="btn-row-tight">' +
+          '<span class="meta">Reviewed ' + esc(fmtDateTime(r.lastReviewed || r.due)) + '</span>' +
+          '<button type="button" class="btn small ghost" data-action="reopen-rev" data-id="' + esc(r.id) + '">Reopen</button>' +
+        '</div>'
+      : '<div class="grade-bar">' +
+          '<button type="button" class="btn bad" data-action="grade-rev" data-grade="Forgot" data-id="' + esc(r.id) + '">Forgot · 1d</button>' +
+          '<button type="button" class="btn warn" data-action="grade-rev" data-grade="Hard" data-id="' + esc(r.id) + '">Hard</button>' +
+          '<button type="button" class="btn good" data-action="grade-rev" data-grade="Good" data-id="' + esc(r.id) + '">Good</button>' +
+          '<button type="button" class="btn alt" data-action="grade-rev" data-grade="Easy" data-id="' + esc(r.id) + '">Easy</button>' +
+        '</div>';
+
+    return '<div class="subcard">' +
+      '<div class="pill-row">' +
+        statusBadge +
+        '<span class="pill tag">' + esc(r.stage) + '</span>' +
+        '<span class="pill type-' + esc(qt) + '">' + esc(qt) + '</span>' +
+        (d.marks ? '<span class="pill marks-pill">' + esc(d.marks) + 'M</span>' : "") +
+        '<span class="pill tag">' + esc(d.subject) + (d.topic ? " · " + esc(d.topic) : "") + '</span>' +
+      '</div>' +
+      '<p class="pre q-text">' + esc(d.q) + '</p>' +
+      '<div class="btn-row-tight">' +
+        '<button type="button" class="btn small alt" data-action="reveal" data-target="r-' + esc(r.id) + '-h1" aria-expanded="false">Hint</button>' +
+        '<button type="button" class="btn small alt" data-action="reveal" data-target="r-' + esc(r.id) + '-h2" aria-expanded="false">Formula hint</button>' +
+        '<button type="button" class="btn small good" data-action="reveal" data-target="r-' + esc(r.id) + '-sol" aria-expanded="false">Full solution</button>' +
+        '<button type="button" class="btn small ghost" data-action="jump-doubt" data-id="' + esc(d.id) + '">Open in Solve</button>' +
+      '</div>' +
+      '<div class="hintbox pre" id="r-' + esc(r.id) + '-h1">💡 ' + esc(d.hint || "No hint saved.") + '</div>' +
+      '<div class="hintbox h2 pre" id="r-' + esc(r.id) + '-h2">🧮 ' + esc(d.formulaHint || "No formula hint saved.") + '</div>' +
+      '<div class="hintbox sol pre" id="r-' + esc(r.id) + '-sol">' + esc(d.solution || "No solution saved yet.") + '</div>' +
+      controls +
+    '</div>';
+  }).join("") : '<div class="empty">Nothing in this view. Save a doubt and it will come back in 1, 7 and 30 days.</div>';
+}
+
+// DRILL TIMER (pause/resume/reset, clamped minutes, Web Audio beep, subject + attempted/correct, delete rows)
+function getClampedMinutes(){
+  var raw = parseFloat($("drillMins").value);
+  if(!Number.isFinite(raw)) raw = 9;
+  return clamp(Math.round(raw), 1, 180);
+}
+
+function initAudio(){
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!audioCtx) audioCtx = new AC();
+    if(audioCtx.state === "suspended" && typeof audioCtx.resume === "function"){
+      audioCtx.resume().catch(function(){});
+    }
+    return audioCtx;
+  } catch(e){ return null; }
+}
+
+function playBeep(){
+  if(!$("drillSound").checked) return;
+  try {
+    var ctx = initAudio();
+    if(!ctx) return;
+    [0, 0.28, 0.56].forEach(function(offset){
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime + offset);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + offset);
+      osc.stop(ctx.currentTime + offset + 0.22);
+    });
+  } catch(e){}
+}
+
+function updateTimerUI(){
+  $("timer").textContent = fmtClock(drillRemainingMs);
+  var pct = drillTargetMs > 0 ? clamp((drillRemainingMs / drillTargetMs) * 100, 0, 100) : 0;
+  var fill = $("timerFill");
+  fill.style.width = pct + "%";
+  fill.className = "timer-fill" + (drillStatus === "done" ? " done" : (pct < 20 && drillStatus !== "idle" ? " low" : ""));
+
+  var st = $("timerStatus");
+  st.className = "timer-status " + (drillStatus === "idle" ? "" : drillStatus);
+  st.textContent = drillStatus === "running" ? "Running…"
+    : drillStatus === "paused" ? "Paused"
+    : drillStatus === "done" ? "Time up! Logged."
+    : "Ready";
+
+  $("btnDrillStart").disabled = drillStatus === "running" || drillStatus === "paused";
+  $("btnDrillPause").disabled = drillStatus === "idle" || drillStatus === "done";
+  $("btnDrillPause").textContent = drillStatus === "paused" ? "Resume" : "Pause";
+  $("btnDrillFinish").disabled = drillStatus === "idle" || drillStatus === "done";
+}
+
+function stopInterval(){
+  if(drillInterval){ clearInterval(drillInterval); drillInterval = null; }
+}
+
+function tickDrill(){
+  drillRemainingMs = Math.max(0, drillEndAt - Date.now());
+  if(drillRemainingMs <= 0){
+    drillActiveElapsedMs += (Date.now() - drillSegmentStart);
+    drillSegmentStart = 0;
+    stopInterval();
+    drillStatus = "done";
+    updateTimerUI();
+    playBeep();
+    logDrillEntry();
+    toast("Time up! Drill logged.");
+    return;
+  }
+  updateTimerUI();
+}
+
+function startDrill(){
+  initAudio();
+  var mins = getClampedMinutes();
+  $("drillMins").value = String(mins);
+  stopInterval();
+  drillTargetMs = mins * 60000;
+  drillRemainingMs = drillTargetMs;
+  drillActiveElapsedMs = 0;
+  drillSegmentStart = Date.now();
+  drillEndAt = drillSegmentStart + drillRemainingMs;
+  drillStatus = "running";
+  drillInterval = setInterval(tickDrill, 200);
+  updateTimerUI();
+}
+
+function pauseResumeDrill(){
+  if(drillStatus === "running"){
+    stopInterval();
+    drillActiveElapsedMs += (Date.now() - drillSegmentStart);
+    drillRemainingMs = Math.max(0, drillEndAt - Date.now());
+    drillSegmentStart = 0;
+    drillStatus = "paused";
+    updateTimerUI();
+  } else if(drillStatus === "paused"){
+    initAudio();
+    drillSegmentStart = Date.now();
+    drillEndAt = drillSegmentStart + drillRemainingMs;
+    drillStatus = "running";
+    drillInterval = setInterval(tickDrill, 200);
+    updateTimerUI();
+  }
+}
+
+function resetDrill(){
+  stopInterval();
+  var mins = getClampedMinutes();
+  $("drillMins").value = String(mins);
+  drillTargetMs = mins * 60000;
+  drillRemainingMs = drillTargetMs;
+  drillActiveElapsedMs = 0;
+  drillSegmentStart = 0;
+  drillStatus = "idle";
+  updateTimerUI();
+}
+
+function logDrillEntry(){
+  var elapsedMs = drillActiveElapsedMs;
+  if(drillStatus === "running" && drillSegmentStart){
+    elapsedMs += (Date.now() - drillSegmentStart);
+  }
+  var mins = Math.round(elapsedMs / 6000) / 10;
+  var attRaw = $("drillAttempted").value.trim();
+  var corRaw = $("drillCorrect").value.trim();
+  var attempted = attRaw === "" ? null : Math.max(0, parseInt(attRaw, 10) || 0);
+  var correct = corRaw === "" ? null : Math.max(0, parseInt(corRaw, 10) || 0);
+  if(attempted !== null && correct !== null && correct > attempted){
+    correct = attempted;
+    toast("Correct count clamped to Attempted (" + attempted + ").");
+  }
+  db.drills.unshift({
+    id: uid(),
+    label: $("drillLabel").value.trim() || "Drill",
+    subject: $("drillSubject").value,
+    minutes: mins,
+    targetMinutes: Math.round(drillTargetMs / 60000),
+    attempted: attempted,
+    correct: correct,
+    when: Date.now()
+  });
+  save();
+  $("drillAttempted").value = "";
+  $("drillCorrect").value = "";
+  renderDrills();
+}
+
+function finishDrill(){
+  if(drillStatus === "idle" || drillStatus === "done") return;
+  stopInterval();
+  logDrillEntry();
+  drillActiveElapsedMs = 0;
+  drillSegmentStart = 0;
+  var mins = getClampedMinutes();
+  drillTargetMs = mins * 60000;
+  drillRemainingMs = drillTargetMs;
+  drillStatus = "idle";
+  updateTimerUI();
+  toast("Drill logged!");
+}
+
+function renderDrills(){
+  var totalDrills = db.drills.length;
+  var totalMins = 0, totalAtt = 0, totalCor = 0;
+  db.drills.forEach(function(d){
+    totalMins += (Number(d.minutes) || 0);
+    if(d.attempted != null){
+      totalAtt += d.attempted;
+      if(d.correct != null) totalCor += d.correct;
+    }
+  });
+  var acc = totalAtt > 0 ? (Math.round((totalCor / totalAtt) * 100) + "%") : "—";
+
+  $("drillCountMeta").textContent = totalDrills + " logged";
+  $("drillStats").innerHTML = [
+    ["Drills", totalDrills],
+    ["Minutes", Math.round(totalMins * 10) / 10],
+    ["Attempted", totalAtt],
+    ["Accuracy", acc]
+  ].map(function(p){ return '<div class="stat"><b>' + p[1] + '</b><span>' + p[0] + '</span></div>'; }).join("");
+
+  $("drillLog").innerHTML = totalDrills ? db.drills.slice(0, 30).map(function(d){
+    var scoreBadge = "";
+    if(d.attempted != null){
+      var c = d.correct != null ? d.correct : 0;
+      var pct = d.attempted > 0 ? Math.round((c / d.attempted) * 100) : 0;
+      var cls = d.attempted > 0 ? (pct >= 75 ? "Easy" : pct >= 45 ? "Medium" : "Hard") : "tag";
+      scoreBadge = '<span class="pill ' + cls + '">' + c + '/' + d.attempted + (d.attempted > 0 ? (' · ' + pct + '%') : "") + '</span>';
+    }
+    return '<div class="item-row"><div class="item-head">' +
+      '<div>' +
+        '<div class="pill-row">' +
+          (d.subject ? '<span class="pill tag">' + esc(d.subject) + '</span>' : '<span class="pill marks-pill">Mixed</span>') +
+          '<span class="pill tag">⏱ ' + esc(d.minutes) + ' min' + (d.targetMinutes ? (' / ' + esc(d.targetMinutes) + 'm') : "") + '</span>' +
+          scoreBadge +
+        '</div>' +
+        '<b>' + esc(d.label) + '</b>' +
+        '<div class="meta">' + esc(fmtDateTime(d.when)) + '</div>' +
+      '</div>' +
+      '<button type="button" class="btn small ghost" data-action="del-item" data-coll="drills" data-id="' + esc(d.id) + '" style="margin-top:0">✕</button>' +
+    '</div></div>';
+  }).join("") : '<div class="empty">No drills logged yet.</div>';
+}
+
+// Generic delete helper
+function delItem(coll, id){
+  var labels = { library: "library entry", weightages: "weightage note", formulas: "formula card", mistakes: "mistake", drills: "drill row" };
+  if(!confirm("Delete this " + (labels[coll] || "item") + "?")) return;
+  if(coll === "formulas" && editingFormulaId === id) editingFormulaId = null;
+  if(coll === "library" && editingLibraryId === id) editingLibraryId = null;
+  if(coll === "weightages" && editingWeightageId === id) editingWeightageId = null;
+  if(coll === "mistakes" && editingMistakeId === id) editingMistakeId = null;
+  db[coll] = db[coll].filter(function(x){ return x.id !== id; });
+  save();
+  renderAll();
+  toast("Deleted " + (labels[coll] || "item") + ".");
+}
+
+// Dashboard stats
 function renderStats(){
-var due=db.revisions.filter(function(r){return !r.done&&r.due<=Date.now();}).length;
-$("stats").innerHTML=[["Doubts",db.doubts.length],["Formulas",db.formulas.length],
-["Mistakes",db.mistakes.length],["Revision due",due]].map(function(p){
-return '<div class="stat"><b>'+p[1]+"</b>"+p[0]+"</div>";}).join("");}
-function renderAll(){renderStats();renderDoubts();renderLibrary();renderFormulas();renderMistakes();renderRevisions();renderDrills();}
+  var due = getDueCount();
+  $("stats").innerHTML = [
+    ["Doubts", db.doubts.length],
+    ["Formulas", db.formulas.length],
+    ["Mistakes", db.mistakes.length],
+    ["Revision due", due]
+  ].map(function(p){
+    return '<div class="stat"><b>' + p[1] + '</b><span>' + p[0] + '</span></div>';
+  }).join("");
+}
+
+function renderAll(){
+  updateStoragePill();
+  updateRevisionBadge();
+  renderStats();
+  renderDoubts();
+  renderLibrary();
+  renderFormulas();
+  renderMistakes();
+  renderRevisions();
+  renderDrills();
+}
+
+// Wire delegated click handlers inside <main>
+document.querySelector("main").addEventListener("click", function(e){
+  var el = e.target.closest("[data-action]");
+  if(!el) return;
+  var action = el.dataset.action;
+  var id = el.dataset.id;
+
+  if(action === "reveal"){
+    toggleReveal(el, el.dataset.target);
+  } else if(action === "edit-doubt"){
+    startDoubtEdit(id);
+  } else if(action === "del-doubt"){
+    deleteDoubt(id);
+  } else if(action === "jump-doubt"){
+    jumpToDoubt(id);
+  } else if(action === "del-item"){
+    delItem(el.dataset.coll, id);
+  } else if(action === "edit-f"){
+    editingFormulaId = id; renderFormulas();
+  } else if(action === "cancel-f"){
+    editingFormulaId = null; renderFormulas();
+  } else if(action === "save-f"){
+    var rowF = el.closest("[data-f-edit]");
+    var txtF = rowF.querySelector('[data-field="text"]').value.trim();
+    if(!txtF){ toast("Formula cannot be empty.", true); return; }
+    var fItem = db.formulas.filter(function(x){ return x.id === id; })[0];
+    if(fItem){
+      fItem.subject = rowF.querySelector('[data-field="subject"]').value;
+      fItem.text = txtF;
+      fItem.note = rowF.querySelector('[data-field="note"]').value.trim();
+    }
+    editingFormulaId = null; save(); renderAll(); toast("Formula updated.");
+  } else if(action === "edit-lib"){
+    editingLibraryId = id; renderLibrary();
+  } else if(action === "cancel-lib"){
+    editingLibraryId = null; renderLibrary();
+  } else if(action === "save-lib"){
+    var rowL = el.closest("[data-lib-edit]");
+    var titleL = rowL.querySelector('[data-field="title"]').value.trim();
+    if(!titleL){ toast("Title cannot be empty.", true); return; }
+    var lItem = db.library.filter(function(x){ return x.id === id; })[0];
+    if(lItem){
+      lItem.subject = rowL.querySelector('[data-field="subject"]').value;
+      lItem.type = rowL.querySelector('[data-field="type"]').value;
+      lItem.title = titleL;
+      lItem.detail = rowL.querySelector('[data-field="detail"]').value.trim();
+    }
+    editingLibraryId = null; save(); renderAll(); toast("Library entry updated.");
+  } else if(action === "edit-w"){
+    editingWeightageId = id; renderLibrary();
+  } else if(action === "cancel-w"){
+    editingWeightageId = null; renderLibrary();
+  } else if(action === "save-w"){
+    var rowW = el.closest("[data-w-edit]");
+    var topicW = rowW.querySelector('[data-field="topic"]').value.trim();
+    if(!topicW){ toast("Topic cannot be empty.", true); return; }
+    var wItem = db.weightages.filter(function(x){ return x.id === id; })[0];
+    if(wItem){
+      wItem.subject = rowW.querySelector('[data-field="subject"]').value;
+      wItem.topic = topicW;
+      wItem.note = rowW.querySelector('[data-field="note"]').value.trim();
+    }
+    editingWeightageId = null; save(); renderAll(); toast("Weightage updated.");
+  } else if(action === "edit-m"){
+    editingMistakeId = id; renderMistakes();
+  } else if(action === "cancel-m"){
+    editingMistakeId = null; renderMistakes();
+  } else if(action === "save-m"){
+    var rowM = el.closest("[data-m-edit]");
+    var topicM = rowM.querySelector('[data-field="topic"]').value.trim();
+    if(!topicM){ toast("Topic cannot be empty.", true); return; }
+    var mItem = db.mistakes.filter(function(x){ return x.id === id; })[0];
+    if(mItem){
+      mItem.subject = rowM.querySelector('[data-field="subject"]').value;
+      mItem.topic = topicM;
+      mItem.type = rowM.querySelector('[data-field="type"]').value;
+      mItem.note = rowM.querySelector('[data-field="note"]').value.trim();
+    }
+    editingMistakeId = null; save(); renderAll(); toast("Mistake updated.");
+  } else if(action === "filter-weak"){
+    $("mFilterSubject").value = el.dataset.subject || "";
+    $("mSearch").value = el.dataset.topic === "(unspecified)" ? "" : (el.dataset.topic || "");
+    renderMistakes();
+  } else if(action === "grade-rev"){
+    gradeRevision(id, el.dataset.grade);
+  } else if(action === "reopen-rev"){
+    reopenRevision(id);
+  }
+});
+
+// Wire static controls
+$("btnExport").addEventListener("click", exportBackup);
+$("btnImport").addEventListener("click", function(){
+  $("importFile").value = "";
+  $("importFile").click();
+});
+$("importFile").addEventListener("change", function(e){
+  if(e.target.files && e.target.files[0]) handleImportFile(e.target.files[0]);
+});
+
+$("btnSaveDoubt").addEventListener("click", saveDoubt);
+$("btnCancelDoubtEdit").addEventListener("click", cancelDoubtEdit);
+["search","dFilterSubject","dFilterDiff","dFilterType","dFilterMarks","dSort"].forEach(function(id){
+  $(id).addEventListener("input", renderDoubts);
+  $(id).addEventListener("change", renderDoubts);
+});
+$("btnClearDoubtFilters").addEventListener("click", function(){
+  $("search").value = "";
+  $("dFilterSubject").value = "";
+  $("dFilterDiff").value = "";
+  $("dFilterType").value = "";
+  $("dFilterMarks").value = "";
+  renderDoubts();
+});
+
+$("btnAddLibrary").addEventListener("click", addLibrary);
+$("btnAddWeightage").addEventListener("click", addWeightage);
+$("libFilterSubject").addEventListener("change", renderLibrary);
+
+$("btnAddFormula").addEventListener("click", addFormula);
+$("fFilter").addEventListener("change", function(){
+  if(quizState.open) startQuiz(false);
+  else renderFormulas();
+});
+$("fSearch").addEventListener("input", renderFormulas);
+$("btnDedupeFormulas").addEventListener("click", dedupeFormulas);
+$("btnToggleQuiz").addEventListener("click", function(){
+  if(quizState.open){ quizState.open = false; renderQuiz(); }
+  else startQuiz(false);
+});
+
+$("btnAddMistake").addEventListener("click", addMistake);
+["mFilterSubject","mFilterType","mSearch"].forEach(function(id){
+  $(id).addEventListener("input", renderMistakes);
+  $(id).addEventListener("change", renderMistakes);
+});
+$("btnClearMistakeFilters").addEventListener("click", function(){
+  $("mFilterSubject").value = "";
+  $("mFilterType").value = "";
+  $("mSearch").value = "";
+  renderMistakes();
+});
+
+$("revFilterBar").addEventListener("click", function(e){
+  var ch = e.target.closest(".chip");
+  if(!ch) return;
+  revFilter = ch.dataset.rfilter;
+  renderRevisions();
+});
+
+$("drillMins").addEventListener("change", function(){
+  var mins = getClampedMinutes();
+  $("drillMins").value = String(mins);
+  if(drillStatus === "idle"){
+    drillTargetMs = mins * 60000;
+    drillRemainingMs = drillTargetMs;
+    updateTimerUI();
+  }
+});
+$("btnDrillStart").addEventListener("click", startDrill);
+$("btnDrillPause").addEventListener("click", pauseResumeDrill);
+$("btnDrillReset").addEventListener("click", resetDrill);
+$("btnDrillFinish").addEventListener("click", finishDrill);
+
+// Keyboard shortcuts: Escape cancels inline edits; Space/Arrows control flashcard quiz when active
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){
+    var changed = false;
+    if(editingFormulaId){ editingFormulaId = null; changed = true; }
+    if(editingLibraryId){ editingLibraryId = null; changed = true; }
+    if(editingWeightageId){ editingWeightageId = null; changed = true; }
+    if(editingMistakeId){ editingMistakeId = null; changed = true; }
+    if(changed) renderAll();
+    return;
+  }
+  var tag = e.target && e.target.tagName;
+  if(quizState.open && $("formulas").classList.contains("active") && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT"){
+    if(e.key === " "){ e.preventDefault(); quizState.revealed = !quizState.revealed; renderQuiz(); }
+    else if(e.key === "ArrowRight"){ quizState.idx++; quizState.revealed = false; renderQuiz(); }
+    else if(e.key === "ArrowLeft"){ quizState.idx--; quizState.revealed = false; renderQuiz(); }
+  }
+});
+
+// Initialize
+buildSymbolToolbars();
+updateTopicSuggestions(SUBJECTS[0]);
+updateTimerUI();
 renderAll();
+
+if(!storageState.ok){
+  showStorageBanner(esc(storageState.msg), "bad");
+} else if(migratedNotice){
+  showStorageBanner("Migrated your existing <b>shresth_gate_v1</b> data to <b>shresth_gate_v2</b>. Original v1 key was preserved as a safety copy.", "info");
+}
 </script>
 </body>
 </html>
