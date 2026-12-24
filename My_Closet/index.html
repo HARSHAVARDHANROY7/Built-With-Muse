@@ -30,15 +30,20 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
 .stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center}
 .stat b{font-size:1.5rem;display:block;color:var(--accent2)}
 .look{font-size:1.05rem;line-height:1.9}
+.notice{background:var(--card2);border:1px dashed var(--border);border-radius:10px;padding:10px 12px;color:var(--muted);font-size:.86rem;line-height:1.5;margin:8px 0}
+.event-today{border-color:var(--accent)}
+.horo-text{white-space:pre-wrap;line-height:1.6;margin:10px 0}
+.link{color:var(--accent2);text-decoration:underline}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 </style>
 </head>
 <body>
 <header><h1>👕 My <span>Closet</span></h1>
-<div class="sub">Your wardrobe, outfits &amp; laundry — stored only in this browser (localStorage). Starts empty: add your own clothes.</div></header>
+<div class="sub">Your wardrobe, outfits, laundry, calendar &amp; Eenadu Makara card — stored only in this browser (localStorage). Starts empty: add your own clothes.</div></header>
 <nav id="tabs">
 <button data-tab="catalogue" class="active">Catalogue</button>
 <button data-tab="today">✨ Today's Look</button>
+<button data-tab="calendar">📅 Calendar</button>
 <button data-tab="saved">Saved Outfits</button>
 <button data-tab="laundry">🧺 Laundry</button>
 <button data-tab="insights">Insights</button>
@@ -70,11 +75,57 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 </section>
 
 <section id="today">
+<div class="card"><h3>📅 Today's Events</h3>
+<div id="todayEvents"></div>
+</div>
 <div class="card"><h3>✨ Today's Look</h3>
 <label>Occasion</label>
 <select id="lookOccasion"><option>Everyday</option><option>Office</option><option>Party</option><option>Ethnic / Festive</option><option>Gym</option><option>Travel</option><option>Date</option></select>
 <button class="btn" onclick="generateLook()">Generate outfit</button>
 <div id="look"></div>
+</div>
+<div class="card"><h3>♑ Horoscope — Capricorn (Makara)</h3>
+<div id="horoscopeCard"></div>
+<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px">
+<div class="meta"><b>Paste today's Eenadu Makara rashi phalam manually</b> (stored by date in this browser):</div>
+<label>Eenadu Makara text</label>
+<textarea id="horoText" rows="3" placeholder="Paste today's Makara rashi phalam text from eenadu.net…"></textarea>
+<label>Lucky colour (optional — only if Eenadu states it)</label>
+<input id="horoColour" placeholder="e.g. Blue">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+<button class="btn small" onclick="saveHoroscope()">Save today's Eenadu entry</button>
+<button class="btn small ghost" onclick="clearHoroscope()">Clear today's entry</button>
+<button class="btn small ghost" onclick="fetchEenaduHoroscope(true)">Retry Eenadu fetch</button>
+</div>
+</div>
+</div>
+</section>
+
+<section id="calendar">
+<div class="card"><h3>📅 Calendar Connection</h3>
+<div class="notice"><strong>Honest note:</strong> A standalone HTML file cannot read your phone or OS calendar directly. Connect your calendar by exporting an <code>.ics</code> file and importing it below, or by adding events manually. All events are stored only in this browser (localStorage).</div>
+<div class="row">
+<div><label>Date</label><input type="date" id="evDate"></div>
+<div><label>Event type</label><select id="evType">
+<option value="office">Office</option>
+<option value="birthday">Birthday</option>
+<option value="travel">Travel</option>
+<option value="free">Free / Casual</option>
+<option value="formal">Formal</option>
+<option value="other">Other</option>
+</select></div>
+</div>
+<label>Title</label><input id="evTitle" placeholder="e.g. Client review meeting">
+<button class="btn" onclick="addEvent()">Add event</button>
+</div>
+<div class="card"><h3>Import .ics calendar file</h3>
+<div class="meta">Parses <code>DTSTART</code> and <code>SUMMARY</code> (with basic line unfolding). Imported events get a best-guess event type from the title (or <code>other</code>); you can delete any event below.</div>
+<label>Choose .ics file</label><input type="file" id="icsFile" accept=".ics,text/calendar">
+<button class="btn alt" onclick="importICS()">Import .ics file</button>
+<div id="icsStatus" class="meta" style="margin-top:8px"></div>
+</div>
+<div class="card"><h3>Saved events</h3>
+<div id="eventsList"></div>
 </div>
 </section>
 
@@ -89,20 +140,41 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 <div class="card"><h3>Breakdown</h3><div id="breakdown"></div></div></section>
 
 </main>
-<footer>My Closet · standalone edition · your data never leaves this device</footer>
+<footer>My Closet · standalone edition · closet &amp; calendar data stays on this device</footer>
 
 <script>
 "use strict";
 var CATS=["Shirts","T-Shirts","Jeans","Shorts","Shoes","Formals","Ethnic","Gym","Outerwear","Accessories"];
+var EVENT_LABELS={office:"Office",birthday:"Birthday",travel:"Travel",free:"Free / Casual",formal:"Formal",other:"Other"};
+var EVENT_PRIORITY={formal:5,office:4,birthday:3,travel:2,free:1,other:0};
+var EVENT_BIAS_NOTE={
+formal:"formal pieces prioritized",
+office:"formal / office pieces prioritized",
+birthday:"party / best pieces prioritized",
+travel:"comfortable pieces prioritized",
+free:"casual pieces prioritized",
+other:"no special bias — using selected occasion"
+};
+var EENADU_URL="https://www.eenadu.net";
 var KEY="my_closet_v1";
 var db=load(), currentLook=[];
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.items)return d;}catch(e){}return{items:[],outfits:[],wearLog:[]};}
+var eenaduState={date:"",status:"idle",text:"",note:""};
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.items)){
+if(!Array.isArray(d.outfits))d.outfits=[];
+if(!Array.isArray(d.wearLog))d.wearLog=[];
+if(!Array.isArray(d.events))d.events=[];
+if(!d.horoscopes||typeof d.horoscopes!=="object")d.horoscopes={};
+return d;}}catch(e){}return{items:[],outfits:[],wearLog:[],events:[],horoscopes:{}};}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function $(id){return document.getElementById(id);}
+function localDateStr(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function todayStr(){return localDateStr(new Date());}
+function formatDisplayDate(iso){var p=String(iso||"").split("-");if(p.length!==3)return iso;var dt=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));return isNaN(dt.getTime())?iso:dt.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});}
 $("category").innerHTML=CATS.map(function(c){return "<option>"+esc(c)+"</option>";}).join("");
 $("filterCat").innerHTML='<option value="">All categories</option>'+CATS.map(function(c){return "<option>"+esc(c)+"</option>";}).join("");
+$("evDate").value=todayStr();
 
 document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){
 document.querySelectorAll("#tabs button").forEach(function(x){x.classList.remove("active");});
@@ -135,20 +207,239 @@ var list=db.items.filter(function(i){return(!f||i.category===f)&&(!term||(i.name
 $("items").innerHTML=list.length?'<div class="grid">'+list.map(itemCard).join("")+"</div>"
 :'<div class="empty">Closet is empty. Add your jeans, shirts, t-shirts and shorts above.</div>';}
 
-function pick(cats,occasion){var pool=db.items.filter(function(i){return i.status==="clean"&&cats.indexOf(i.category)>=0;});
-if(!pool.length)return null;
-var match=pool.filter(function(i){return i.occasion===occasion||i.occasion==="Everyday";});
+/* Calendar helpers */
+function getTodayEvents(){var t=todayStr();return db.events.filter(function(e){return e.date===t;});}
+function getPrimaryEventType(events){
+if(!events||!events.length)return null;
+var best=events[0].type||"other";
+events.forEach(function(e){var tp=e.type||"other";if((EVENT_PRIORITY[tp]||0)>(EVENT_PRIORITY[best]||0))best=tp;});
+return best;}
+function addEvent(){
+var date=$("evDate").value||todayStr();
+var title=$("evTitle").value.trim();
+var type=$("evType").value||"other";
+if(!title){alert("Give the event a title.");return;}
+db.events.push({id:uid(),date:date,title:title,type:EVENT_LABELS[type]?type:"other",source:"manual"});
+save();$("evTitle").value="";renderAll();}
+function deleteEvent(id){
+db.events=db.events.filter(function(e){return e.id!==id;});
+save();renderAll();}
+function inferEventType(title){
+var s=String(title||"");
+if(/\b(birthday|bday|b-day|party|celebration|anniversary)\b/i.test(s))return "birthday";
+if(/\b(flight|fly|trip|travel|airport|train|hotel|vacation|holiday|journey|road\s?trip)\b/i.test(s))return "travel";
+if(/\b(wedding|gala|formal|ceremony|black tie|interview|conference|reception|banquet|convocation)\b/i.test(s))return "formal";
+if(/\b(office|meeting|stand-?up|sync|review|work|client|presentation|sprint|desk|1:1|one-on-one)\b/i.test(s))return "office";
+if(/\b(free|casual|hangout|chill|weekend|off|lunch|coffee|brunch|movie|gym|errands)\b/i.test(s))return "free";
+return "other";}
+function unescapeICS(s){return String(s||"").replace(/\\([nN])/g," ").replace(/\\,/g,",").replace(/\\;/g,";").replace(/\\\\/g,"\\").trim();}
+function parseICSDate(rawVal){
+var v=String(rawVal||"").trim();
+var mUtc=v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/i);
+if(mUtc){var dt=new Date(Date.UTC(Number(mUtc[1]),Number(mUtc[2])-1,Number(mUtc[3]),Number(mUtc[4]),Number(mUtc[5]),Number(mUtc[6])));return localDateStr(dt);}
+var mDate=v.match(/^(\d{4})(\d{2})(\d{2})/);
+if(mDate)return mDate[1]+"-"+mDate[2]+"-"+mDate[3];
+return "";}
+function parseICS(text){
+var unfolded=String(text||"").replace(/\r?\n[ \t]/g,"");
+var lines=unfolded.split(/\r?\n/);
+var inEvent=false,alarmDepth=0,cur=null,out=[];
+for(var idx=0;idx<lines.length;idx++){
+var line=lines[idx];
+var upper=line.toUpperCase();
+if(upper==="BEGIN:VEVENT"){inEvent=true;alarmDepth=0;cur={date:"",title:""};continue;}
+if(upper==="END:VEVENT"){if(inEvent&&cur&&cur.date){out.push({date:cur.date,title:cur.title||"Untitled event"});}inEvent=false;cur=null;alarmDepth=0;continue;}
+if(!inEvent)continue;
+if(upper==="BEGIN:VALARM"){alarmDepth++;continue;}
+if(upper==="END:VALARM"){if(alarmDepth>0)alarmDepth--;continue;}
+if(alarmDepth>0)continue;
+var colon=line.indexOf(":");
+if(colon<0)continue;
+var keyPart=line.slice(0,colon).toUpperCase();
+var valPart=line.slice(colon+1);
+var prop=keyPart.split(";")[0];
+if(prop==="DTSTART"&&!cur.date){cur.date=parseICSDate(valPart);}
+else if(prop==="SUMMARY"&&!cur.title){cur.title=unescapeICS(valPart);}}
+return out;}
+function importICS(){
+var inp=$("icsFile");
+if(!inp.files||!inp.files.length){alert("Choose an .ics file first.");return;}
+var file=inp.files[0];
+var reader=new FileReader();
+reader.onload=function(ev){
+var parsed=parseICS(ev.target.result);
+if(!parsed.length){$("icsStatus").textContent="No events with DTSTART found in "+file.name+".";return;}
+var existing={};
+db.events.forEach(function(e){existing[e.date+"|"+e.title.toLowerCase()]=true;});
+var added=0,skipped=0;
+parsed.forEach(function(p){
+var key=p.date+"|"+p.title.toLowerCase();
+if(existing[key]){skipped++;return;}
+existing[key]=true;
+db.events.push({id:uid(),date:p.date,title:p.title,type:inferEventType(p.title),source:"ics"});
+added++;});
+save();inp.value="";renderAll();
+$("icsStatus").textContent="Imported "+added+" event(s) from "+file.name+(skipped?" ("+skipped+" duplicate(s) skipped).":".");};
+reader.onerror=function(){$("icsStatus").textContent="Could not read the selected .ics file.";};
+reader.readAsText(file);}
+function renderCalendar(){
+var t=todayStr();
+var sorted=db.events.slice().sort(function(a,b){
+if(a.date!==b.date)return a.date<b.date?-1:1;
+return a.title.localeCompare(b.title);});
+$("eventsList").innerHTML=sorted.length?sorted.map(function(e){
+var isToday=e.date===t;
+return '<div class="card'+(isToday?" event-today":"")+'" style="background:var(--card2);margin:8px 0;padding:12px">'+
+'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">'+
+'<div><b>'+esc(e.title)+"</b><br>"+
+'<span class="pill">'+esc(formatDisplayDate(e.date))+(isToday?" · Today":"")+"</span>"+
+'<span class="pill">'+esc(EVENT_LABELS[e.type]||"Other")+"</span>"+
+(e.source==="ics"?'<span class="pill">.ics</span>':"")+"</div>"+
+'<button class="btn small ghost" style="margin-top:0" onclick="deleteEvent(\''+e.id+'\')">Delete</button>'+
+"</div></div>";}).join("")
+:'<div class="empty">No calendar events yet. Add one above or import an .ics file.</div>';}
+function renderTodayEvents(){
+var events=getTodayEvents();
+if(!events.length){
+$("todayEvents").innerHTML='<div class="meta">No events on your calendar for today ('+esc(formatDisplayDate(todayStr()))+'). Suggesting outfit as usual based on the selected occasion.</div>';
+return;}
+var primary=getPrimaryEventType(events);
+var note=EVENT_BIAS_NOTE[primary]||EVENT_BIAS_NOTE.other;
+$("todayEvents").innerHTML=events.map(function(e){
+return '<div style="margin:4px 0"><b>'+esc(e.title)+'</b> <span class="pill">'+esc(EVENT_LABELS[e.type]||"Other")+'</span></div>';}).join("")+
+'<div class="meta" style="margin-top:8px">Outfit bias: <b>'+esc(EVENT_LABELS[primary]||"Other")+"</b> ("+esc(note)+").</div>";}
+
+/* Horoscope (Eenadu only) */
+function getTodayHoroscope(){return db.horoscopes[todayStr()]||null;}
+function saveHoroscope(){
+var text=$("horoText").value.trim();
+var colour=$("horoColour").value.trim();
+if(!text&&!colour){alert("Paste today's Eenadu Makara text (or enter a lucky colour stated by Eenadu).");return;}
+db.horoscopes[todayStr()]={text:text,colour:colour,source:"eenadu_manual",savedAt:Date.now()};
+save();renderHoroscope();}
+function clearHoroscope(){
+var t=todayStr();
+if(!db.horoscopes[t])return;
+delete db.horoscopes[t];
+save();$("horoText").value="";$("horoColour").value="";renderHoroscope();}
+function extractMakaraFromHTML(html){
+try{
+var doc=new DOMParser().parseFromString(html,"text/html");
+var nodes=doc.querySelectorAll("section,article,div,p,li");
+for(var i=0;i<nodes.length;i++){
+var txt=(nodes[i].textContent||"").replace(/\s+/g," ").trim();
+if(txt.length>=40&&txt.length<=900&&/\b(makara|capricorn)\b|మకర/i.test(txt)){
+return txt;}}}catch(e){}
+return "";}
+function fetchEenaduHoroscope(force){
+var t=todayStr();
+if(!force&&eenaduState.date===t&&eenaduState.status!=="idle")return;
+if(!force&&getTodayHoroscope())return;
+eenaduState={date:t,status:"loading",text:"",note:""};
+renderHoroscope();
+if(typeof fetch!=="function"){
+eenaduState={date:t,status:"unavailable",text:"",note:"This browser does not support fetch."};
+renderHoroscope();return;}
+fetch(EENADU_URL+"/",{mode:"cors"}).then(function(res){
+if(!res.ok)throw new Error("HTTP "+res.status);
+return res.text();
+}).then(function(html){
+var found=extractMakaraFromHTML(html);
+if(!found){
+eenaduState={date:t,status:"unavailable",text:"",note:"Eenadu responded, but today's Makara rashi phalam could not be extracted automatically."};
+}else{
+eenaduState={date:t,status:"ok",text:found,note:""};}
+renderHoroscope();
+}).catch(function(){
+eenaduState={date:t,status:"unavailable",text:"",note:"Cross-origin browser fetch was blocked or offline."};
+renderHoroscope();});}
+function renderHoroscope(){
+var t=todayStr();
+var manual=db.horoscopes[t]||null;
+var html='<div class="meta">Birth detail: <b>6 February, Capricorn (Makara)</b> · Date: <b>'+esc(formatDisplayDate(t))+"</b></div>";
+if(manual){
+html+='<div style="margin-top:8px"><span class="pill">Source: Eenadu (pasted by user)</span></div>';
+if(manual.text)html+='<div class="horo-text">'+esc(manual.text)+"</div>";
+if(manual.colour)html+='<div class="meta">Lucky colour (from Eenadu, used only as tie-breaker): <b>'+esc(manual.colour)+"</b></div>";
+if($("horoText").value===""&&manual.text)$("horoText").value=manual.text;
+if($("horoColour").value===""&&manual.colour)$("horoColour").value=manual.colour;
+}else if(eenaduState.date===t&&eenaduState.status==="loading"){
+html+='<div class="notice">Checking Eenadu (eenadu.net) for today\'s Makara rashi phalam…</div>';
+}else if(eenaduState.date===t&&eenaduState.status==="ok"&&eenaduState.text){
+html+='<div style="margin-top:8px"><span class="pill">Source: Eenadu (eenadu.net)</span></div>'+
+'<div class="horo-text">'+esc(eenaduState.text)+"</div>";
+}else{
+html+='<div class="notice">Eenadu horoscope could not be fetched today'+(eenaduState.note?" ("+esc(eenaduState.note)+")":"")+
+'. No substitute source is used. Read today\'s Makara rashi phalam directly on Eenadu: '+
+'<a class="link" href="'+EENADU_URL+'" target="_blank" rel="noopener noreferrer">'+EENADU_URL+"</a></div>";}
+$("horoscopeCard").innerHTML=html;}
+
+/* Outfit suggestion with calendar bias & optional Eenadu lucky-colour tie-breaker */
+function matchesLuckyColour(item,luckyColour){
+if(!luckyColour||!item||!item.colour)return false;
+var ic=item.colour.toLowerCase();
+var tokens=luckyColour.toLowerCase().split(/[,/&]+/).map(function(s){return s.trim();}).filter(function(s){return s.length>=2;});
+for(var i=0;i<tokens.length;i++){
+if(ic.indexOf(tokens[i])>=0||tokens[i].indexOf(ic)>=0)return true;}
+return false;}
+function pickFromPool(pool,luckyColour){
+if(!pool.length)return{item:null,luckyMatch:false};
+if(luckyColour){
+var lucky=pool.filter(function(i){return matchesLuckyColour(i,luckyColour);});
+if(lucky.length)return{item:lucky[Math.floor(Math.random()*lucky.length)],luckyMatch:true};}
+return{item:pool[Math.floor(Math.random()*pool.length)],luckyMatch:false};}
+function pick(cats,occasion,eventBias,luckyColour,excludeIds){
+var pool=db.items.filter(function(i){return i.status==="clean"&&cats.indexOf(i.category)>=0&&(!excludeIds||excludeIds.indexOf(i.id)<0);});
+if(!pool.length)return{item:null,luckyMatch:false};
+var preferred=[];
+if(eventBias==="formal"){
+preferred=pool.filter(function(i){return i.category==="Formals"||i.occasion==="Office"||i.occasion==="Ethnic / Festive"||i.occasion==="Date";});
+}else if(eventBias==="office"){
+preferred=pool.filter(function(i){return i.occasion==="Office"||i.category==="Formals"||i.category==="Shirts";});
+}else if(eventBias==="birthday"){
+preferred=pool.filter(function(i){return i.occasion==="Party"||i.occasion==="Date"||i.occasion==="Ethnic / Festive"||i.fav;});
+}else if(eventBias==="travel"){
+preferred=pool.filter(function(i){return i.occasion==="Travel"||i.occasion==="Everyday"||i.category==="T-Shirts"||i.category==="Jeans"||i.category==="Shorts";});
+}else if(eventBias==="free"){
+preferred=pool.filter(function(i){return i.occasion==="Everyday"||i.category==="T-Shirts"||i.category==="Jeans"||i.category==="Shorts";});
+}
+var match=preferred.length?preferred:pool.filter(function(i){return i.occasion===occasion||i.occasion==="Everyday";});
 var src=match.length?match:pool;
-return src[Math.floor(Math.random()*src.length)];}
-function generateLook(){var occ=$("lookOccasion").value;
-var top=pick(["Shirts","T-Shirts","Formals","Ethnic","Gym","Outerwear"],occ);
-var bottom=pick(["Jeans","Shorts","Formals"],occ);
-var shoes=pick(["Shoes"],occ),acc=pick(["Accessories","Outerwear"],occ);
-currentLook=[top,bottom,shoes,acc].filter(Boolean);
+return pickFromPool(src,luckyColour);}
+function generateLook(){
+var occ=$("lookOccasion").value;
+var events=getTodayEvents();
+var eventBias=getPrimaryEventType(events);
+var horo=getTodayHoroscope();
+var luckyColour=horo&&horo.colour?horo.colour.trim():"";
+var topCats=["Shirts","T-Shirts","Formals","Ethnic","Gym","Outerwear"];
+var bottomCats=["Jeans","Shorts","Formals"];
+var extraCats=["Accessories","Outerwear"];
+if(eventBias==="formal"||eventBias==="office"){topCats=["Formals","Shirts","Ethnic","Outerwear","T-Shirts"];bottomCats=["Formals","Jeans","Shorts"];}
+else if(eventBias==="birthday"){topCats=["Shirts","Ethnic","Formals","Outerwear","T-Shirts"];bottomCats=["Jeans","Formals","Shorts"];}
+else if(eventBias==="travel"||eventBias==="free"){topCats=["T-Shirts","Shirts","Outerwear","Gym","Ethnic","Formals"];bottomCats=["Jeans","Shorts","Formals"];}
+var used=[];
+var top=pick(topCats,occ,eventBias,luckyColour,used);if(top.item)used.push(top.item.id);
+var bottom=pick(bottomCats,occ,eventBias,luckyColour,used);if(bottom.item)used.push(bottom.item.id);
+var shoes=pick(["Shoes"],occ,eventBias,luckyColour,used);if(shoes.item)used.push(shoes.item.id);
+var acc=pick(extraCats,occ,eventBias,luckyColour,used);if(acc.item)used.push(acc.item.id);
+var slots=[{label:"👕 Top",res:top},{label:"👖 Bottom",res:bottom},{label:"👟 Shoes",res:shoes},{label:"🧢 Extra",res:acc}].filter(function(s){return s.res.item;});
+currentLook=slots.map(function(s){return s.res.item;});
 if(!currentLook.length){$("look").innerHTML='<div class="empty">Nothing clean to suggest yet — add clothes (or empty the laundry) first.</div>';return;}
-var labels=["👕 Top","👖 Bottom","👟 Shoes","🧢 Extra"];
-$("look").innerHTML='<div class="look" style="margin-top:14px">'+currentLook.map(function(i,idx){
-return labels[idx]+": <b>"+esc(i.name)+"</b>"+(i.colour?' <span class="meta">('+esc(i.colour)+")</span>":"");}).join("<br>")+"</div>"+
+var notes=[];
+if(events.length&&eventBias&&eventBias!=="other"){
+notes.push("Calendar bias: "+EVENT_LABELS[eventBias]+" ("+EVENT_BIAS_NOTE[eventBias]+")");}
+else if(!events.length){
+notes.push("No calendar events today — suggested using selected occasion ("+occ+").");}
+var anyLucky=slots.some(function(s){return s.res.luckyMatch;});
+if(luckyColour){
+notes.push(anyLucky
+?"Tie-breaker applied: lucky colour "+luckyColour+" (from Eenadu, pasted by user)"
+:"No suitable candidate matched lucky colour "+luckyColour+" (not forced)");}
+$("look").innerHTML='<div class="look" style="margin-top:14px">'+slots.map(function(s){
+var i=s.res.item;
+return s.label+": <b>"+esc(i.name)+"</b>"+(i.colour?' <span class="meta">('+esc(i.colour)+")</span>":"");}).join("<br>")+"</div>"+
+(notes.length?'<div class="meta" style="margin-top:8px">'+notes.map(esc).join(" · ")+"</div>":"")+
 '<button class="btn alt" onclick="generateLook()">🔀 Shuffle</button>'+
 '<button class="btn" onclick="saveLook()">Save outfit</button>'+
 '<button class="btn ghost" onclick="wearLook()">Wear today (→ laundry)</button>';}
@@ -196,8 +487,9 @@ return '<p><span class="pill">'+esc(c)+"</span> "+byCat[c]+"</p>";}).join(""):'<
 return '<span class="pill">'+esc(c)+" × "+byColour[c]+"</span>";}).join(""):'<p class="meta">—</p>')+
 "<h4>Most worn</h4>"+(most.length?most.map(function(i){
 return "<p>🏆 <b>"+esc(i.name)+"</b> — "+i.wears+"×</p>";}).join(""):'<p class="meta">Wear something first.</p>');}
-function renderAll(){renderItems();renderSaved();renderLaundry();renderInsights();}
+function renderAll(){renderItems();renderTodayEvents();renderCalendar();renderHoroscope();renderSaved();renderLaundry();renderInsights();}
 renderAll();
+fetchEenaduHoroscope(false);
 </script>
 </body>
 </html>
