@@ -2,15 +2,17 @@
 
 Apps built with Muse for Royyyy (Harshavardhan Roy), published with
 GitHub Pages from `main`. Each app lives in its own folder as a
-standalone `index.html`.
+standalone `index.html`. App folders were renamed on 2026-12-25 to
+scientific, understandable names; the old folder paths keep a small
+redirect stub so previously shared links still work.
 
-| App                         | Folder                    |
-| --------------------------- | ------------------------- |
-| GATE Prep Tracker — ME 2028 | `GATE_Prep_Tracker/`      |
-| My Closet                   | `My_Closet/`              |
-| Portfolio Website           | `Portfolio_ByMuse_Royyy/` |
-| Shresth GATE by Royyy       | `Shresth_GATE_by_Royyy/`  |
-| Team Secret Spinner         | `Team_Secret_Spinner/`    |
+| App | Folder |
+| --- | --- |
+| GATE Vector 2028 | `GATE-Vector-2028/` |
+| Vastra Vault | `Vastra-Vault/` |
+| Torque & Trajectory | `Torque-and-Trajectory/` |
+| Shresth: GATE Solver | `Shresth-GATE-Solver/` |
+| Team Secret Spinner | `Team_Secret_Spinner/` |
 
 ## How every app is built and verified here
 

@@ -1,0 +1,48 @@
+{
+  "app": "Torque & Trajectory",
+  "plan": "PLAN.md",
+  "checks": [
+    {
+      "id": "title",
+      "requirement": "Title names Harshavardhan Roy, PMS Analyst & Mechanical Engineer",
+      "type": "contains",
+      "file": "index.html",
+      "value": "<title>Harshavardhan Roy — PMS Analyst & Mechanical Engineer</title>"
+    },
+    {
+      "id": "about",
+      "requirement": "About section present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "About"
+    },
+    {
+      "id": "experience",
+      "requirement": "Experience section present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Experience"
+    },
+    {
+      "id": "contact",
+      "requirement": "Contact section present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Contact"
+    },
+    {
+      "id": "linkedin",
+      "requirement": "LinkedIn profile linked",
+      "type": "contains",
+      "file": "index.html",
+      "value": "linkedin.com/in/harshavardhanroy"
+    },
+    {
+      "id": "employer",
+      "requirement": "HCLTech role stated",
+      "type": "contains",
+      "file": "index.html",
+      "value": "HCLTech"
+    }
+  ]
+}
