@@ -39,7 +39,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 </head>
 <body>
 <header><h1>👕 My <span>Closet</span></h1>
-<div class="sub">Your wardrobe, outfits, laundry, calendar &amp; Eenadu Makara card — stored only in this browser (localStorage). Starts empty: add your own clothes.</div></header>
+<div class="sub">Your wardrobe, outfits, laundry, calendar, Hyderabad weather &amp; Eenadu Makara card — stored only in this browser (localStorage). Starts empty: add your own clothes.</div></header>
 <nav id="tabs">
 <button data-tab="catalogue" class="active">Catalogue</button>
 <button data-tab="today">✨ Today's Look</button>
@@ -77,6 +77,26 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 <section id="today">
 <div class="card"><h3>📅 Today's Events</h3>
 <div id="todayEvents"></div>
+</div>
+<div class="card"><h3>🌦️ Hyderabad Weather</h3>
+<div id="weatherCard"></div>
+<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px">
+<div class="meta"><b>Manual fallback</b> (used if live fetch fails or to override, stored for today in this browser):</div>
+<div class="row">
+<div><label>Temperature (°C)</label><input type="number" step="0.1" id="weatherTemp" placeholder="e.g. 34"></div>
+<div><label>Condition</label><select id="weatherCond">
+<option value="sunny">Sunny</option>
+<option value="cloudy">Cloudy</option>
+<option value="rain">Rain</option>
+<option value="cool">Cool</option>
+</select></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+<button class="btn small" onclick="saveManualWeather()">Save manual weather</button>
+<button class="btn small ghost" onclick="clearManualWeather()">Clear manual weather</button>
+<button class="btn small ghost" onclick="fetchHyderabadWeather(true)">Retry live fetch</button>
+</div>
+</div>
 </div>
 <div class="card"><h3>✨ Today's Look</h3>
 <label>Occasion</label>
@@ -156,15 +176,21 @@ free:"casual pieces prioritized",
 other:"no special bias — using selected occasion"
 };
 var EENADU_URL="https://www.eenadu.net";
+var HYDERABAD_LAT=17.385;
+var HYDERABAD_LON=78.4867;
+var WEATHER_URL="https://api.open-meteo.com/v1/forecast?latitude="+HYDERABAD_LAT+"&longitude="+HYDERABAD_LON+"&current=temperature_2m,precipitation,weather_code&timezone=auto";
+var WEATHER_COND_LABELS={sunny:"Sunny",cloudy:"Cloudy",rain:"Rain",cool:"Cool"};
 var KEY="my_closet_v1";
 var db=load(), currentLook=[];
 var eenaduState={date:"",status:"idle",text:"",note:""};
+var weatherState={date:"",status:"idle",temp:null,precipitation:0,weatherCode:null,condition:"",fetchedAt:0,note:""};
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.items)){
 if(!Array.isArray(d.outfits))d.outfits=[];
 if(!Array.isArray(d.wearLog))d.wearLog=[];
 if(!Array.isArray(d.events))d.events=[];
 if(!d.horoscopes||typeof d.horoscopes!=="object")d.horoscopes={};
-return d;}}catch(e){}return{items:[],outfits:[],wearLog:[],events:[],horoscopes:{}};}
+if(!d.weather||typeof d.weather!=="object")d.weather={};
+return d;}}catch(e){}return{items:[],outfits:[],wearLog:[],events:[],horoscopes:{},weather:{}};}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -172,6 +198,13 @@ function $(id){return document.getElementById(id);}
 function localDateStr(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function todayStr(){return localDateStr(new Date());}
 function formatDisplayDate(iso){var p=String(iso||"").split("-");if(p.length!==3)return iso;var dt=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));return isNaN(dt.getTime())?iso:dt.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});}
+function formatTime(ms){var dt=new Date(ms);if(isNaN(dt.getTime()))return "";return dt.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});}
+function dateDiffDays(aIso,bIso){
+var ap=String(aIso||"").split("-"),bp=String(bIso||"").split("-");
+if(ap.length!==3||bp.length!==3)return NaN;
+var da=Date.UTC(Number(ap[0]),Number(ap[1])-1,Number(ap[2]));
+var dbb=Date.UTC(Number(bp[0]),Number(bp[1])-1,Number(bp[2]));
+return Math.round((da-dbb)/86400000);}
 $("category").innerHTML=CATS.map(function(c){return "<option>"+esc(c)+"</option>";}).join("");
 $("filterCat").innerHTML='<option value="">All categories</option>'+CATS.map(function(c){return "<option>"+esc(c)+"</option>";}).join("");
 $("evDate").value=todayStr();
@@ -374,7 +407,175 @@ html+='<div class="notice">Eenadu horoscope could not be fetched today'+(eenaduS
 '<a class="link" href="'+EENADU_URL+'" target="_blank" rel="noopener noreferrer">'+EENADU_URL+"</a></div>";}
 $("horoscopeCard").innerHTML=html;}
 
-/* Outfit suggestion with calendar bias & optional Eenadu lucky-colour tie-breaker */
+/* Hyderabad weather helpers (Open-Meteo + manual fallback) */
+function isRainWeatherCode(code){
+if(code===null||code===undefined)return false;
+var rainCodes=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
+return rainCodes.indexOf(Number(code))>=0;}
+function describeWeatherCode(code,precip){
+var c=code===null||code===undefined?-1:Number(code);
+if(c===0)return precip>0?"Light rain":"Clear sky";
+if(c===1)return precip>0?"Mainly clear (rain)":"Mainly clear";
+if(c===2)return precip>0?"Partly cloudy (rain)":"Partly cloudy";
+if(c===3)return precip>0?"Overcast (rain)":"Overcast";
+if(c===45||c===48)return "Foggy";
+if(c>=51&&c<=57)return "Drizzle";
+if(c>=61&&c<=67)return "Rain";
+if(c>=71&&c<=77)return "Snow";
+if(c>=80&&c<=82)return "Rain showers";
+if(c===85||c===86)return "Snow showers";
+if(c>=95&&c<=99)return "Thunderstorm";
+return precip>0?"Rain":"Unknown";}
+function getManualWeather(){
+var entry=db.weather&&db.weather[todayStr()];
+if(!entry||typeof entry!=="object")return null;
+var temp=Number(entry.temp);
+if(!isFinite(temp))return null;
+var cond=WEATHER_COND_LABELS[entry.condition]?entry.condition:"sunny";
+return{temp:temp,precipitation:cond==="rain"?1:0,weatherCode:null,condition:WEATHER_COND_LABELS[cond],conditionKey:cond,source:"manual",fetchedAt:entry.savedAt||0};}
+function getActiveWeather(){
+var manual=getManualWeather();
+if(manual){
+var mHot=manual.temp>=32;
+var mCool=manual.temp<=20||(manual.conditionKey==="cool"&&manual.temp<32);
+var mRain=manual.conditionKey==="rain";
+return{temp:manual.temp,precipitation:manual.precipitation,weatherCode:null,condition:manual.condition,conditionKey:manual.conditionKey,source:"manual",sourceLabel:"manual",fetchedAt:manual.fetchedAt,isHot:mHot,isCool:mCool,isRain:mRain};}
+var t=todayStr();
+if(weatherState.date===t&&weatherState.status==="ok"&&typeof weatherState.temp==="number"&&isFinite(weatherState.temp)){
+var isHot=weatherState.temp>=32;
+var isCool=weatherState.temp<=20;
+var isRain=(weatherState.precipitation>0)||isRainWeatherCode(weatherState.weatherCode);
+return{temp:weatherState.temp,precipitation:weatherState.precipitation,weatherCode:weatherState.weatherCode,condition:weatherState.condition,conditionKey:"",source:"open-meteo",sourceLabel:"Open-Meteo (api.open-meteo.com)",fetchedAt:weatherState.fetchedAt,isHot:isHot,isCool:isCool,isRain:isRain};}
+return null;}
+function saveManualWeather(){
+var rawTemp=String($("weatherTemp").value||"").trim();
+var temp=parseFloat(rawTemp);
+if(!rawTemp||!isFinite(temp)){alert("Enter a valid temperature in °C.");return;}
+var cond=$("weatherCond").value;
+if(!WEATHER_COND_LABELS[cond])cond="sunny";
+db.weather[todayStr()]={temp:temp,condition:cond,source:"manual",savedAt:Date.now()};
+save();renderWeather();}
+function clearManualWeather(){
+var t=todayStr();
+if(!db.weather[t])return;
+delete db.weather[t];
+save();$("weatherTemp").value="";$("weatherCond").value="sunny";renderWeather();}
+function fetchHyderabadWeather(force){
+var t=todayStr();
+if(!force&&weatherState.date===t&&weatherState.status!=="idle")return;
+if(!force&&getManualWeather())return;
+weatherState={date:t,status:"loading",temp:null,precipitation:0,weatherCode:null,condition:"",fetchedAt:0,note:""};
+renderWeather();
+if(typeof fetch!=="function"){
+weatherState={date:t,status:"unavailable",temp:null,precipitation:0,weatherCode:null,condition:"",fetchedAt:0,note:"This browser does not support fetch."};
+renderWeather();return;}
+fetch(WEATHER_URL,{mode:"cors"}).then(function(res){
+if(!res.ok)throw new Error("HTTP "+res.status);
+return res.json();
+}).then(function(data){
+if(!data||!data.current||typeof data.current.temperature_2m!=="number"||!isFinite(data.current.temperature_2m)){
+throw new Error("Unexpected response format from Open-Meteo.");}
+var temp=data.current.temperature_2m;
+var precip=(typeof data.current.precipitation==="number"&&isFinite(data.current.precipitation))?data.current.precipitation:0;
+var code=(typeof data.current.weather_code==="number"&&isFinite(data.current.weather_code))?data.current.weather_code:null;
+if(force&&db.weather&&db.weather[t]){delete db.weather[t];save();}
+weatherState={date:t,status:"ok",temp:temp,precipitation:precip,weatherCode:code,condition:describeWeatherCode(code,precip),fetchedAt:Date.now(),note:""};
+renderWeather();
+}).catch(function(err){
+weatherState={date:t,status:"unavailable",temp:null,precipitation:0,weatherCode:null,condition:"",fetchedAt:0,note:(err&&err.message)?String(err.message):"Network or CORS error."};
+renderWeather();});}
+function describeWeatherBiasSummary(w){
+var parts=[];
+if(w.isHot)parts.push("hot (>=32°C): prefer light/breathable, avoid heavy/warm items");
+if(w.isCool)parts.push("cool (<=20°C): prefer warmer items");
+if(w.isRain)parts.push("rain: avoid white/light delicate items if alternatives exist");
+return parts.length?parts.join("; "):"mild — no weather restriction applied";}
+function renderWeather(){
+var t=todayStr();
+var active=getActiveWeather();
+var html='<div class="meta">Location: <b>Hyderabad</b> (17.385°N, 78.4867°E) · Date: <b>'+esc(formatDisplayDate(t))+"</b></div>";
+if(active&&active.source==="manual"){
+html+='<div style="margin-top:8px"><span class="pill">Source: Manual</span></div>'+
+'<div style="margin-top:6px;font-size:1.15rem"><b>'+esc(active.temp)+"°C</b> · "+esc(active.condition)+"</div>"+
+(active.fetchedAt?'<div class="meta">Saved at '+esc(formatTime(active.fetchedAt))+"</div>":"")+
+'<div class="meta" style="margin-top:6px">Outfit bias: '+esc(describeWeatherBiasSummary(active))+"</div>";
+if($("weatherTemp").value==="")$("weatherTemp").value=String(active.temp);
+if(active.conditionKey)$("weatherCond").value=active.conditionKey;
+}else if(weatherState.date===t&&weatherState.status==="loading"){
+html+='<div class="notice">Fetching current Hyderabad weather from Open-Meteo (api.open-meteo.com)…</div>';
+}else if(active&&active.source==="open-meteo"){
+html+='<div style="margin-top:8px"><span class="pill">Source: Open-Meteo (api.open-meteo.com)</span></div>'+
+'<div style="margin-top:6px;font-size:1.15rem"><b>'+esc(active.temp)+"°C</b> · "+esc(active.condition)+
+(active.precipitation>0?' <span class="meta">('+esc(active.precipitation)+" mm)</span>":"")+"</div>"+
+(active.fetchedAt?'<div class="meta">Fetched at '+esc(formatTime(active.fetchedAt))+"</div>":"")+
+'<div class="meta" style="margin-top:6px">Outfit bias: '+esc(describeWeatherBiasSummary(active))+"</div>";
+}else{
+html+='<div class="notice">Hyderabad weather could not be fetched'+(weatherState.note?" ("+esc(weatherState.note)+")":"")+
+". No weather data is invented or substituted. Enter temperature and condition manually below to apply weather-aware suggestions for today.</div>";}
+$("weatherCard").innerHTML=html;}
+
+/* Weather item classification (uses optional tags/fabric/warmth if present, else simple category/name inference) */
+function itemExtraMetaText(item){
+var parts=[];
+if(item&&item.fabric)parts.push(String(item.fabric));
+if(item&&item.warmth)parts.push(String(item.warmth));
+if(item&&Array.isArray(item.tags))parts.push(item.tags.join(" "));
+else if(item&&typeof item.tags==="string")parts.push(item.tags);
+return parts.join(" ");}
+function isWarmItem(item){
+if(!item)return false;
+var wTag=String(item.warmth||"").toLowerCase();
+if(/\b(warm|heavy|winter|thick)\b/.test(wTag))return true;
+if(/\b(light|cool|summer|breathable)\b/.test(wTag))return false;
+var txt=((item.name||"")+" "+(item.category||"")+" "+itemExtraMetaText(item)).toLowerCase();
+if(item.category==="Outerwear")return true;
+return /\b(jacket|hoodie|sweater|sweatshirt|pullover|cardigan|coat|blazer|trench|wool|woollen|woolen|fleece|flannel|thermal|knit|knitted|velvet|corduroy|leather\s+jacket|puffer|parka|windcheater|windbreaker|overcoat|scarf|shawl|muffler|warm|heavy|winter|thick)\b/.test(txt);}
+function isLightItem(item){
+if(!item)return false;
+var wTag=String(item.warmth||"").toLowerCase();
+if(/\b(light|cool|summer|breathable)\b/.test(wTag))return true;
+if(/\b(warm|heavy|winter|thick)\b/.test(wTag))return false;
+if(isWarmItem(item))return false;
+if(item.category==="Shorts"||item.category==="T-Shirts")return true;
+var txt=((item.name||"")+" "+(item.category||"")+" "+itemExtraMetaText(item)).toLowerCase();
+return /\b(linen|cotton|breathable|light|lightweight|thin|mesh|dry-?fit|dri-?fit|jersey|muslin|chambray|khadi|tank|singlet|vest|tee|t-?shirt|shorts?|polo|kurta|half\s?sleeve|short\s?sleeve|sleeveless|sundress|sandal|flip-?flop|slides|slip-?on|summer|cool)\b/.test(txt);}
+function isRainDelicateItem(item){
+if(!item)return false;
+var col=String(item.colour||"").toLowerCase();
+var txt=((item.name||"")+" "+itemExtraMetaText(item)).toLowerCase();
+var lightColour=/\b(white|off-?white|ivory|cream|snow|chalk|pearl|beige|ecru|pastel)\b|\blight\s+(grey|gray|blue|pink|yellow|green|beige|cream|lavender|peach|mint)\b/;
+var delicate=/\b(suede|silk|satin|velvet|chiffon|georgette|nubuck|mesh|canvas|delicate)\b/;
+return lightColour.test(col)||lightColour.test(txt)||delicate.test(txt);}
+
+/* Repeat avoidance helpers (last 3 days: today-1, today-2, today-3; handles items worn today sensibly) */
+function resolveWearEntryItemIds(entry){
+if(entry&&Array.isArray(entry.itemIds)&&entry.itemIds.length)return entry.itemIds;
+var label=String((entry&&entry.label)||"");
+if(!label)return [];
+var parts=label.split(/\s*\+\s*/).map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
+if(!parts.length)return [];
+var matched=[];
+db.items.forEach(function(item){
+var n=String(item.name||"").trim().toLowerCase();
+if(n&&parts.indexOf(n)>=0)matched.push(item.id);});
+return matched;}
+function getRecentWearInfo(todayIso){
+todayIso=todayIso||todayStr();
+var lastWornById={};
+(db.wearLog||[]).forEach(function(entry){
+if(!entry||entry.when==null)return;
+var dt=new Date(entry.when);
+if(isNaN(dt.getTime()))return;
+var dStr=localDateStr(dt);
+var daysAgo=dateDiffDays(todayIso,dStr);
+if(isNaN(daysAgo)||daysAgo<0)return;
+var whenMs=dt.getTime();
+resolveWearEntryItemIds(entry).forEach(function(id){
+var prev=lastWornById[id];
+if(!prev||whenMs>prev.when)lastWornById[id]={when:whenMs,dateStr:dStr,daysAgo:daysAgo};});});
+return lastWornById;}
+
+/* Outfit suggestion with repeat avoidance, weather bias, calendar bias & optional Eenadu lucky-colour tie-breaker */
 function matchesLuckyColour(item,luckyColour){
 if(!luckyColour||!item||!item.colour)return false;
 var ic=item.colour.toLowerCase();
@@ -388,9 +589,56 @@ if(luckyColour){
 var lucky=pool.filter(function(i){return matchesLuckyColour(i,luckyColour);});
 if(lucky.length)return{item:lucky[Math.floor(Math.random()*lucky.length)],luckyMatch:true};}
 return{item:pool[Math.floor(Math.random()*pool.length)],luckyMatch:false};}
-function pick(cats,occasion,eventBias,luckyColour,excludeIds){
-var pool=db.items.filter(function(i){return i.status==="clean"&&cats.indexOf(i.category)>=0&&(!excludeIds||excludeIds.indexOf(i.id)<0);});
-if(!pool.length)return{item:null,luckyMatch:false};
+function pickBestRepeatPool(pool,recentInfo){
+var oldest=Infinity;
+pool.forEach(function(i){
+var info=recentInfo[i.id];
+var w=info?info.when:0;
+if(w<oldest)oldest=w;});
+return pool.filter(function(i){
+var info=recentInfo[i.id];
+var w=info?info.when:0;
+return w===oldest;});}
+function pick(cats,occasion,eventBias,luckyColour,excludeIds,weather,recentInfo){
+var basePool=db.items.filter(function(i){return i.status==="clean"&&cats.indexOf(i.category)>=0&&(!excludeIds||excludeIds.indexOf(i.id)<0);});
+if(!basePool.length)return{item:null,luckyMatch:false,repeatFallback:false,wornTodayFallback:false,repeatExcludedIds:[],wornTodayExcludedIds:[],rainFallback:false,hotFallback:false,rainAvoidedCount:0,hotAvoidedCount:0,coolPreferred:false};
+var last3=[],wornToday=[],fresh=[];
+basePool.forEach(function(i){
+var info=recentInfo&&recentInfo[i.id];
+if(info&&info.daysAgo>=1&&info.daysAgo<=3)last3.push(i);
+else if(info&&info.daysAgo===0)wornToday.push(i);
+else fresh.push(i);});
+var pool,repeatFallback=false,wornTodayFallback=false;
+var repeatExcludedIds=[],wornTodayExcludedIds=[];
+if(fresh.length){
+pool=fresh;
+repeatExcludedIds=last3.map(function(i){return i.id;});
+wornTodayExcludedIds=wornToday.map(function(i){return i.id;});
+}else if(last3.length){
+pool=last3.slice();
+repeatFallback=true;
+wornTodayExcludedIds=wornToday.map(function(i){return i.id;});
+}else{
+pool=wornToday.slice();
+wornTodayFallback=true;}
+var rainAvoidedCount=0,rainFallback=false,hotAvoidedCount=0,hotFallback=false,coolPreferred=false;
+if(weather){
+if(weather.isRain){
+var nonDelicate=pool.filter(function(i){return !isRainDelicateItem(i);});
+if(nonDelicate.length){rainAvoidedCount=pool.length-nonDelicate.length;pool=nonDelicate;}
+else{rainFallback=true;}}
+if(weather.isHot){
+var nonWarm=pool.filter(function(i){return !isWarmItem(i);});
+if(nonWarm.length){hotAvoidedCount=pool.length-nonWarm.length;pool=nonWarm;}
+else{hotFallback=true;}
+var lightOnly=pool.filter(function(i){return isLightItem(i);});
+if(lightOnly.length)pool=lightOnly;}
+if(weather.isCool){
+var warmOnly=pool.filter(function(i){return isWarmItem(i);});
+if(warmOnly.length){pool=warmOnly;coolPreferred=true;}
+else{
+var nonLight=pool.filter(function(i){return !isLightItem(i);});
+if(nonLight.length)pool=nonLight;}}}
 var preferred=[];
 if(eventBias==="formal"){
 preferred=pool.filter(function(i){return i.category==="Formals"||i.occasion==="Office"||i.occasion==="Ethnic / Festive"||i.occasion==="Date";});
@@ -405,28 +653,59 @@ preferred=pool.filter(function(i){return i.occasion==="Everyday"||i.category==="
 }
 var match=preferred.length?preferred:pool.filter(function(i){return i.occasion===occasion||i.occasion==="Everyday";});
 var src=match.length?match:pool;
-return pickFromPool(src,luckyColour);}
+if(repeatFallback||wornTodayFallback){src=pickBestRepeatPool(src,recentInfo||{});}
+var picked=pickFromPool(src,luckyColour);
+return{item:picked.item,luckyMatch:picked.luckyMatch,repeatFallback:repeatFallback,wornTodayFallback:wornTodayFallback,repeatExcludedIds:repeatExcludedIds,wornTodayExcludedIds:wornTodayExcludedIds,rainFallback:rainFallback,hotFallback:hotFallback,rainAvoidedCount:rainAvoidedCount,hotAvoidedCount:hotAvoidedCount,coolPreferred:coolPreferred};}
 function generateLook(){
 var occ=$("lookOccasion").value;
 var events=getTodayEvents();
 var eventBias=getPrimaryEventType(events);
+var weather=getActiveWeather();
+var recentInfo=getRecentWearInfo(todayStr());
 var horo=getTodayHoroscope();
 var luckyColour=horo&&horo.colour?horo.colour.trim():"";
 var topCats=["Shirts","T-Shirts","Formals","Ethnic","Gym","Outerwear"];
 var bottomCats=["Jeans","Shorts","Formals"];
-var extraCats=["Accessories","Outerwear"];
+var extraCats=(weather&&weather.isHot)?["Accessories"]:["Accessories","Outerwear"];
 if(eventBias==="formal"||eventBias==="office"){topCats=["Formals","Shirts","Ethnic","Outerwear","T-Shirts"];bottomCats=["Formals","Jeans","Shorts"];}
 else if(eventBias==="birthday"){topCats=["Shirts","Ethnic","Formals","Outerwear","T-Shirts"];bottomCats=["Jeans","Formals","Shorts"];}
 else if(eventBias==="travel"||eventBias==="free"){topCats=["T-Shirts","Shirts","Outerwear","Gym","Ethnic","Formals"];bottomCats=["Jeans","Shorts","Formals"];}
 var used=[];
-var top=pick(topCats,occ,eventBias,luckyColour,used);if(top.item)used.push(top.item.id);
-var bottom=pick(bottomCats,occ,eventBias,luckyColour,used);if(bottom.item)used.push(bottom.item.id);
-var shoes=pick(["Shoes"],occ,eventBias,luckyColour,used);if(shoes.item)used.push(shoes.item.id);
-var acc=pick(extraCats,occ,eventBias,luckyColour,used);if(acc.item)used.push(acc.item.id);
-var slots=[{label:"👕 Top",res:top},{label:"👖 Bottom",res:bottom},{label:"👟 Shoes",res:shoes},{label:"🧢 Extra",res:acc}].filter(function(s){return s.res.item;});
+var top=pick(topCats,occ,eventBias,luckyColour,used,weather,recentInfo);if(top.item)used.push(top.item.id);
+var bottom=pick(bottomCats,occ,eventBias,luckyColour,used,weather,recentInfo);if(bottom.item)used.push(bottom.item.id);
+var shoes=pick(["Shoes"],occ,eventBias,luckyColour,used,weather,recentInfo);if(shoes.item)used.push(shoes.item.id);
+var acc=pick(extraCats,occ,eventBias,luckyColour,used,weather,recentInfo);if(acc.item)used.push(acc.item.id);
+var slots=[{label:"👕 Top",plural:"tops",res:top},{label:"👖 Bottom",plural:"bottoms",res:bottom},{label:"👟 Shoes",plural:"shoes",res:shoes},{label:"🧢 Extra",plural:"extras",res:acc}].filter(function(s){return s.res.item;});
 currentLook=slots.map(function(s){return s.res.item;});
 if(!currentLook.length){$("look").innerHTML='<div class="empty">Nothing clean to suggest yet — add clothes (or empty the laundry) first.</div>';return;}
-var notes=[];
+var notices=[],notes=[];
+var fallbackSlots=slots.filter(function(s){return s.res.repeatFallback;});
+if(fallbackSlots.length){
+notices.push("All suitable "+fallbackSlots.map(function(s){return s.plural;}).join(", ")+" were worn in the last 3 days — showing best repeat.");}
+var wornTodayFallbackSlots=slots.filter(function(s){return s.res.wornTodayFallback;});
+if(wornTodayFallbackSlots.length){
+notices.push("All suitable "+wornTodayFallbackSlots.map(function(s){return s.plural;}).join(", ")+" were already worn today — showing best repeat.");}
+var repeatExcludedMap={},wornTodayExcludedMap={};
+slots.forEach(function(s){
+(s.res.repeatExcludedIds||[]).forEach(function(id){repeatExcludedMap[id]=true;});
+(s.res.wornTodayExcludedIds||[]).forEach(function(id){wornTodayExcludedMap[id]=true;});});
+var totalRepeatExcluded=Object.keys(repeatExcludedMap).length;
+var totalWornTodayExcluded=Object.keys(wornTodayExcludedMap).length;
+if(totalRepeatExcluded>0){
+notes.push("Repeat avoidance: skipped "+totalRepeatExcluded+" item(s) worn in the last 3 days.");}
+if(totalWornTodayExcluded>0){
+notes.push("Skipped "+totalWornTodayExcluded+" clean item(s) already worn today.");}
+if(weather){
+var wNotes=[];
+if(weather.isHot)wNotes.push("hot ("+weather.temp+"°C, "+weather.sourceLabel+"): preferred light/breathable items");
+if(weather.isCool)wNotes.push("cool ("+weather.temp+"°C, "+weather.sourceLabel+"): preferred warmer items");
+if(weather.isRain)wNotes.push("rain ("+weather.sourceLabel+"): avoided white/light delicate items where alternatives exist");
+if(!wNotes.length)wNotes.push("mild ("+weather.temp+"°C, "+weather.sourceLabel+")");
+notes.push("Weather: "+wNotes.join("; "));
+var rainFallbackSlots=slots.filter(function(s){return s.res.rainFallback;});
+if(rainFallbackSlots.length)notes.push("Rain note: only white/light delicate option available for "+rainFallbackSlots.map(function(s){return s.plural;}).join(", ")+", kept it.");
+var hotFallbackSlots=slots.filter(function(s){return s.res.hotFallback;});
+if(hotFallbackSlots.length)notes.push("Hot weather note: only warm/heavy option available for "+hotFallbackSlots.map(function(s){return s.plural;}).join(", ")+", kept it.");}
 if(events.length&&eventBias&&eventBias!=="other"){
 notes.push("Calendar bias: "+EVENT_LABELS[eventBias]+" ("+EVENT_BIAS_NOTE[eventBias]+")");}
 else if(!events.length){
@@ -436,9 +715,11 @@ if(luckyColour){
 notes.push(anyLucky
 ?"Tie-breaker applied: lucky colour "+luckyColour+" (from Eenadu, pasted by user)"
 :"No suitable candidate matched lucky colour "+luckyColour+" (not forced)");}
-$("look").innerHTML='<div class="look" style="margin-top:14px">'+slots.map(function(s){
+$("look").innerHTML=(notices.length?'<div class="notice" style="margin-top:12px">'+notices.map(esc).join("<br>")+"</div>":"")+
+'<div class="look" style="margin-top:14px">'+slots.map(function(s){
 var i=s.res.item;
-return s.label+": <b>"+esc(i.name)+"</b>"+(i.colour?' <span class="meta">('+esc(i.colour)+")</span>":"");}).join("<br>")+"</div>"+
+var tag=s.res.repeatFallback?' <span class="pill">repeat (last 3 days)</span>':(s.res.wornTodayFallback?' <span class="pill">worn today</span>':"");
+return s.label+": <b>"+esc(i.name)+"</b>"+(i.colour?' <span class="meta">('+esc(i.colour)+")</span>":"")+tag;}).join("<br>")+"</div>"+
 (notes.length?'<div class="meta" style="margin-top:8px">'+notes.map(esc).join(" · ")+"</div>":"")+
 '<button class="btn alt" onclick="generateLook()">🔀 Shuffle</button>'+
 '<button class="btn" onclick="saveLook()">Save outfit</button>'+
@@ -449,7 +730,7 @@ items:currentLook.map(function(i){return i.id;}),names:currentLook.map(function(
 save();renderAll();alert("Outfit saved.");}
 function wearIds(ids,label){ids.forEach(function(id){db.items.forEach(function(i){
 if(i.id===id){i.status="laundry";i.wears++;}});});
-db.wearLog.unshift({id:uid(),label:label,when:Date.now()});save();renderAll();}
+db.wearLog.unshift({id:uid(),itemIds:ids.slice(),label:label,when:Date.now()});save();renderAll();}
 function wearLook(){if(!currentLook.length)return;
 wearIds(currentLook.map(function(i){return i.id;}),
 currentLook.map(function(i){return i.name;}).join(" + "));alert("Logged. Pieces moved to laundry.");}
@@ -487,8 +768,9 @@ return '<p><span class="pill">'+esc(c)+"</span> "+byCat[c]+"</p>";}).join(""):'<
 return '<span class="pill">'+esc(c)+" × "+byColour[c]+"</span>";}).join(""):'<p class="meta">—</p>')+
 "<h4>Most worn</h4>"+(most.length?most.map(function(i){
 return "<p>🏆 <b>"+esc(i.name)+"</b> — "+i.wears+"×</p>";}).join(""):'<p class="meta">Wear something first.</p>');}
-function renderAll(){renderItems();renderTodayEvents();renderCalendar();renderHoroscope();renderSaved();renderLaundry();renderInsights();}
+function renderAll(){renderItems();renderTodayEvents();renderWeather();renderCalendar();renderHoroscope();renderSaved();renderLaundry();renderInsights();}
 renderAll();
+fetchHyderabadWeather(false);
 fetchEenaduHoroscope(false);
 </script>
 </body>
