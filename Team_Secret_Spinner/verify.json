@@ -1,0 +1,48 @@
+{
+  "app": "Team Secret Spinner (standalone)",
+  "plan": "PLAN.md",
+  "checks": [
+    {
+      "id": "title",
+      "requirement": "Page title is Team Secret Spinner \u2014 Standalone",
+      "type": "contains",
+      "file": "index.html",
+      "value": "<title>Team Secret Spinner \u2014 Standalone</title>"
+    },
+    {
+      "id": "spin",
+      "requirement": "Spin action present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Spin!"
+    },
+    {
+      "id": "codes",
+      "requirement": "Private codes present",
+      "type": "regex",
+      "file": "index.html",
+      "value": "code"
+    },
+    {
+      "id": "who-spun",
+      "requirement": "Who-has-spun tracking present",
+      "type": "regex",
+      "file": "index.html",
+      "value": "who has spun"
+    },
+    {
+      "id": "reissue",
+      "requirement": "Code reissue present",
+      "type": "regex",
+      "file": "index.html",
+      "value": "reissue"
+    },
+    {
+      "id": "storage",
+      "requirement": "Standalone data persists in localStorage",
+      "type": "contains",
+      "file": "index.html",
+      "value": "localStorage"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+// ESLint flat config for Built-With-Muse.
+// Inline <script> blocks are extracted by tools/check_code.py with line
+// numbers preserved, then linted with this config. Real defects are
+// errors (fail the build); style preferences are warnings (never fail).
+const browserGlobals = Object.fromEntries(
+  [
+    "window",
+    "document",
+    "localStorage",
+    "sessionStorage",
+    "console",
+    "navigator",
+    "location",
+    "history",
+    "setTimeout",
+    "setInterval",
+    "clearTimeout",
+    "clearInterval",
+    "alert",
+    "confirm",
+    "prompt",
+    "fetch",
+    "URL",
+    "Blob",
+    "FileReader",
+    "requestAnimationFrame",
+    "getComputedStyle",
+    "IntersectionObserver",
+    "ResizeObserver",
+    "speechSynthesis",
+    "SpeechSynthesisUtterance",
+    "MediaRecorder",
+    "Audio",
+    "Image",
+    "Event",
+    "CustomEvent",
+    "crypto",
+    "performance",
+    "matchMedia",
+    "screen",
+    "self",
+    "globalThis",
+    "btoa",
+    "atob",
+    "structuredClone",
+    "indexedDB",
+    "webkitSpeechRecognition",
+    "SpeechRecognition",
+    "visualViewport",
+    "scrollTo",
+    "open",
+    "print",
+  ].map((k) => [k, "readonly"]),
+);
+export default [
+  {
+    languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: browserGlobals },
+    rules: {
+      "no-undef": "error",
+      "no-redeclare": "error",
+      "no-dupe-keys": "error",
+      "no-dupe-args": "error",
+      "no-const-assign": "error",
+      "no-unreachable": "warn",
+      eqeqeq: "warn",
+      // Top-level functions are called from inline onclick handlers, so
+      // "unused" would be noise here; unused locals still warn.
+      "no-unused-vars": ["warn", { vars: "local", args: "none" }],
+    },
+  },
+];

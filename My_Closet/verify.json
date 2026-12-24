@@ -1,0 +1,55 @@
+{
+  "app": "My Closet (standalone)",
+  "plan": "PLAN.md",
+  "checks": [
+    {
+      "id": "title",
+      "requirement": "Page title is My Closet \u2014 Standalone",
+      "type": "contains",
+      "file": "index.html",
+      "value": "<title>My Closet \u2014 Standalone</title>"
+    },
+    {
+      "id": "empty-start",
+      "requirement": "Empty-state message present (starts empty)",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Closet is empty"
+    },
+    {
+      "id": "bulk",
+      "requirement": "Bulk add present",
+      "type": "regex",
+      "file": "index.html",
+      "value": "bulk"
+    },
+    {
+      "id": "look",
+      "requirement": "Today's Look generator present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Today's Look"
+    },
+    {
+      "id": "laundry",
+      "requirement": "Laundry basket present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Laundry basket"
+    },
+    {
+      "id": "insights",
+      "requirement": "Insights present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Insights"
+    },
+    {
+      "id": "storage",
+      "requirement": "Standalone data persists in localStorage",
+      "type": "contains",
+      "file": "index.html",
+      "value": "localStorage"
+    }
+  ]
+}

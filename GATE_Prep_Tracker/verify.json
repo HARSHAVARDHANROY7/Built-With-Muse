@@ -1,0 +1,62 @@
+{
+  "app": "GATE Prep Tracker \u2014 ME 2028",
+  "plan": "PLAN.md",
+  "checks": [
+    {
+      "id": "title",
+      "requirement": "Page title is GATE Prep Tracker \u2014 ME 2028",
+      "type": "contains",
+      "file": "index.html",
+      "value": "<title>GATE Prep Tracker \u2014 ME 2028</title>"
+    },
+    {
+      "id": "countdown",
+      "requirement": "Exam countdown present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "days to exam"
+    },
+    {
+      "id": "sessions",
+      "requirement": "Study-session logging present",
+      "type": "regex",
+      "file": "index.html",
+      "value": "session"
+    },
+    {
+      "id": "mocks",
+      "requirement": "Mock recording present",
+      "type": "regex",
+      "file": "index.html",
+      "value": "mock"
+    },
+    {
+      "id": "revision",
+      "requirement": "Spaced-revision queue present",
+      "type": "regex",
+      "file": "index.html",
+      "value": "revision"
+    },
+    {
+      "id": "error-log",
+      "requirement": "Error log present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Error Log"
+    },
+    {
+      "id": "storage",
+      "requirement": "Standalone data persists in localStorage",
+      "type": "contains",
+      "file": "index.html",
+      "value": "localStorage"
+    },
+    {
+      "id": "no-account",
+      "requirement": "No login/account wall in standalone",
+      "type": "not_contains",
+      "file": "index.html",
+      "value": "type=\"password\""
+    }
+  ]
+}

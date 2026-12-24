@@ -1,0 +1,62 @@
+{
+  "app": "Shresth GATE by Royyy (standalone offline companion)",
+  "plan": "PLAN.md",
+  "checks": [
+    {
+      "id": "title",
+      "requirement": "Page title is Shresth GATE by Royyy \u2014 Offline Companion",
+      "type": "contains",
+      "file": "index.html",
+      "value": "<title>Shresth GATE by Royyy \u2014 Offline Companion</title>"
+    },
+    {
+      "id": "hint",
+      "requirement": "Hint mode present",
+      "type": "regex",
+      "file": "index.html",
+      "value": "hint"
+    },
+    {
+      "id": "formula-cards",
+      "requirement": "Formula cards present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Formula cards"
+    },
+    {
+      "id": "syllabus",
+      "requirement": "Syllabus library folder present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Syllabus"
+    },
+    {
+      "id": "mistake",
+      "requirement": "Mistake DNA/log present",
+      "type": "contains",
+      "file": "index.html",
+      "value": "Mistake"
+    },
+    {
+      "id": "revision",
+      "requirement": "Spaced revision present",
+      "type": "regex",
+      "file": "index.html",
+      "value": "revision"
+    },
+    {
+      "id": "drill",
+      "requirement": "Drill timer present",
+      "type": "regex",
+      "file": "index.html",
+      "value": "drill"
+    },
+    {
+      "id": "storage",
+      "requirement": "Standalone data persists in localStorage",
+      "type": "contains",
+      "file": "index.html",
+      "value": "localStorage"
+    }
+  ]
+}
