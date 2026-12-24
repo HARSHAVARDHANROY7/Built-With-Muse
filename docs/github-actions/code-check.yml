@@ -1,0 +1,47 @@
+name: Code + Plan Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify code lines + plan compliance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 1) Every requirement in every app's verify.json, checked against
+      #    the actual code with file:line evidence. Deviation = failure.
+      - name: Plan verification (is the code as planned?)
+        run: python3 tools/verify_plan.py
+
+      # 2) Line-by-line code check: HTML structure + ESLint on every
+      #    inline script (syntax, undefined names, redeclarations).
+      - name: Code check (HTML structure + ESLint)
+        run: python3 tools/check_code.py
+
+      # 3) Formatting: strict for the verification system itself.
+      - name: Prettier (verification system files, strict)
+        run: >-
+          npx --yes prettier@3.6.2 --check
+          "eslint.config.mjs" ".prettierrc.json" "*/verify.json"
+          ".github/workflows/*.yml" "README.md" "docs/*.md" "*/PLAN.md"
+
+      # 4) Formatting of the legacy single-file apps is reported as a
+      #    warning only: they predate this system, and reformatting them
+      #    would create huge meaningless diffs. A permanently red X
+      #    teaches everyone to ignore red X's.
+      - name: Prettier (legacy app files, warning only)
+        continue-on-error: true
+        run: npx --yes prettier@3.6.2 --check "**/*.html" || echo "::warning::Legacy app HTML is not Prettier-formatted (known, warning only)"
