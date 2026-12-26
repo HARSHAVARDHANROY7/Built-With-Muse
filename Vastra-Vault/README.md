@@ -21,3 +21,7 @@ The closet **starts empty** — no clothes are seeded. Add your own jeans, shirt
 The Muse version of My Closet has photo upload with AI auto-detect (name/category/colour/occasion), weather-aware suggestions, and private per-person closets so each person sees only their own clothes. This standalone file is single-user and local: no photos, no AI, no accounts — whoever opens it on that browser sees the one closet stored there.
 
 Data is per-browser: clearing browser storage deletes it. There is no sync or backup.
+
+## Branch status
+
+A v2 (Muse-interface rebuild with calendar, Eenadu-only Capricorn horoscope, Hyderabad weather and 3-day repeat avoidance) lives on branch `my-closet-v2` and is **not merged** — it awaits Royyyy's approval. This folder is the older standalone copy.

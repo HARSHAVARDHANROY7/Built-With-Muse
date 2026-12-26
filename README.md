@@ -6,13 +6,13 @@ standalone `index.html`. App folders were renamed on 2026-12-25 to
 scientific, understandable names; the old folder paths keep a small
 redirect stub so previously shared links still work.
 
-| App | Folder |
-| --- | --- |
-| GATE Vector 2028 | `GATE-Vector-2028/` |
-| Vastra Vault | `Vastra-Vault/` |
-| Torque & Trajectory | `Torque-and-Trajectory/` |
-| Shresth: GATE Solver | `Shresth-GATE-Solver/` |
-| Team Secret Spinner | `Team_Secret_Spinner/` |
+| App                  | Folder                   |
+| -------------------- | ------------------------ |
+| GATE Vector 2028     | `GATE-Vector-2028/`      |
+| Vastra Vault         | `Vastra-Vault/`          |
+| Torque & Trajectory  | `Torque-and-Trajectory/` |
+| Shresth: GATE Solver | `Shresth-GATE-Solver/`   |
+| Team Secret Spinner  | `Team_Secret_Spinner/`   |
 
 ## How every app is built and verified here
 
@@ -29,7 +29,10 @@ prove the code matches the plan Royyyy approved.
 3. **Muse codes it** — best language for each part (Python where Python
    is better, HTML where HTML is better), least lines, top-class output,
    never basic, never fixed on one language.
-4. **GitHub Actions verifies every push** (`.github/workflows/code-check.yml`):
+4. **Verification checks** (`tools/verify_plan.py` + `tools/check_code.py`,
+   run locally before every push today; GitHub Actions activation is
+   prepared in `docs/github-actions/` but **not yet switched on** — see
+   that folder's README for the one-time activation steps):
    - `tools/verify_plan.py` checks every requirement in every
      `verify.json` against the actual code, line by line, printing
      PASS/FAIL with `file:line` evidence. Any deviation from plan
@@ -41,8 +44,9 @@ prove the code matches the plan Royyyy approved.
      system files, and reported as a warning only for the legacy
      single-file apps (reformatting them would create huge meaningless
      diffs; a permanently red X teaches everyone to ignore red X's).
-   - CodeQL (`.github/workflows/codeql.yml`) scans the JavaScript for
-     security problems. It is GitHub-native and free for public repos.
+   - CodeQL (`docs/github-actions/codeql.yml`, ready to activate with
+     the workflow above) will scan the JavaScript for security
+     problems once Actions is switched on.
 5. **Deviation = red X** with the exact lines and requirements that
    deviated. Either the code is fixed to match the plan, or Royyyy
    approves a deviation — which is then recorded in `PLAN.md` and
@@ -63,5 +67,5 @@ prove the code matches the plan Royyyy approved.
 
 ```bash
 python3 tools/verify_plan.py   # plan compliance, file:line evidence
-python3 tools/check_code.py    # HTML structure + ESLint (needs node/npx)
+python3 tools/check_code.py    # HTML structure + ESLint (ESLINT_BIN, repo-local eslint, or pinned npx)
 ```

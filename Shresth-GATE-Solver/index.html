@@ -158,7 +158,10 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 var SUBJECTS=["General Aptitude","Engineering Mathematics","Engineering Mechanics","Strength of Materials","Theory of Machines","Machine Design","Fluid Mechanics","Thermodynamics","Heat Transfer","Manufacturing","Industrial Engineering","Materials Science"];
 var KEY="shresth_gate_v1";
 var db=load();
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.doubts)return d;}catch(e){}return{doubts:[],formulas:[],mistakes:[],library:[],weightages:[],revisions:[],drills:[]};}
+function load(){var empty={doubts:[],formulas:[],mistakes:[],library:[],weightages:[],revisions:[],drills:[]};
+try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d==="object")
+Object.keys(empty).forEach(function(k){if(Array.isArray(d[k]))empty[k]=d[k];});}catch{}
+return empty;}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -266,7 +269,7 @@ function delItem(coll,id){db[coll]=db[coll].filter(function(x){return x.id!==id;
 
 var drillTimer=null,drillEnd=0,drillStart=0;
 function fmt(ms){var s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
-function startDrill(){stopDrill(false);var mins=parseFloat($("drillMins").value)||9;
+function startDrill(){stopDrill(false);var mins=Math.min(180,Math.max(1,parseFloat($("drillMins").value)||9));$("drillMins").value=mins;
 drillStart=Date.now();drillEnd=drillStart+mins*60000;
 drillTimer=setInterval(function(){var left=drillEnd-Date.now();$("timer").textContent=fmt(left);
 if(left<=0){stopDrill(true);alert("Time up! Drill logged.");}},250);

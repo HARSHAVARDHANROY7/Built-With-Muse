@@ -12,15 +12,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 def check(app_dir, c):
-    kind, target = c["type"], app_dir / c.get("file", "index.html")
-    rel = target.relative_to(ROOT)
+    kind = c.get("type")
+    target = (app_dir / c.get("file", "index.html")).resolve()
+    try:
+        rel = target.relative_to(ROOT)
+    except ValueError:
+        return False, f"{c.get('file')!r}: path escapes the repo root"
     if kind == "file_exists":
         return target.exists(), f"{rel} {'exists' if target.exists() else 'MISSING'}"
     if not target.exists():
         return False, f"{rel} MISSING (needed for this check)"
     lines = target.read_text(errors="replace").splitlines()
-    hits = [i + 1 for i, ln in enumerate(lines)
-            if (re.search(c["value"], ln) if kind == "regex" else c["value"] in ln)]
+    try:
+        hits = [i + 1 for i, ln in enumerate(lines)
+                if (re.search(c["value"], ln) if kind == "regex" else c["value"] in ln)]
+    except (re.error, KeyError, TypeError) as e:
+        return False, f"{rel}: invalid check spec ({e})"
     if kind in ("contains", "regex"):
         return bool(hits), (f"{rel}:{hits[0]}: {lines[hits[0]-1].strip()[:100]}"
                             if hits else f"{rel}: not found: {c['value']!r}")
@@ -35,7 +42,11 @@ def main():
         print("FAIL: no app verify.json files found"); return 1
     total = failed = 0
     for spec in specs:
-        data = json.loads(spec.read_text())
+        try:
+            data = json.loads(spec.read_text())
+        except (json.JSONDecodeError, OSError) as e:
+            print(f"FAIL  {spec.relative_to(ROOT)}: unreadable verify.json ({e})")
+            total += 1; failed += 1; continue
         print(f"\n== {data['app']}  (plan: {spec.parent.name}/PLAN.md)")
         for c in data["checks"]:
             total += 1

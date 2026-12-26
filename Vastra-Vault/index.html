@@ -96,7 +96,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 var CATS=["Shirts","T-Shirts","Jeans","Shorts","Shoes","Formals","Ethnic","Gym","Outerwear","Accessories"];
 var KEY="my_closet_v1";
 var db=load(), currentLook=[];
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.items)return d;}catch(e){}return{items:[],outfits:[],wearLog:[]};}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.items))return{items:d.items,outfits:Array.isArray(d.outfits)?d.outfits:[],wearLog:Array.isArray(d.wearLog)?d.wearLog:[]};}catch{}return{items:[],outfits:[],wearLog:[]};}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -115,14 +115,16 @@ occasion:$("occasion").value,fav:!!$("fav").value,status:"clean",wears:0});
 save();$("name").value="";$("colour").value="";renderAll();}
 function bulkAdd(){var lines=$("bulk").value.split("\n").map(function(s){return s.trim();}).filter(Boolean);
 if(!lines.length){alert("Paste one piece per line first.");return;}
+var added=0;
 lines.forEach(function(line){var p=line.split(",").map(function(s){return s.trim();});
+if(!p[0])return;
 var cat=CATS.filter(function(c){return c.toLowerCase()===(p[1]||"").toLowerCase();})[0]||"T-Shirts";
-db.items.unshift({id:uid(),name:p[0],category:cat,colour:p[2]||"",occasion:"Everyday",fav:false,status:"clean",wears:0});});
-save();$("bulk").value="";renderAll();alert(lines.length+" piece(s) added.");}
+db.items.unshift({id:uid(),name:p[0],category:cat,colour:p[2]||"",occasion:"Everyday",fav:false,status:"clean",wears:0});added++;});
+save();$("bulk").value="";renderAll();alert(added+" piece(s) added.");}
 function toggleFav(id){db.items.forEach(function(i){if(i.id===id)i.fav=!i.fav;});save();renderAll();}
 function toggleStatus(id){db.items.forEach(function(i){if(i.id===id)i.status=i.status==="clean"?"laundry":"clean";});save();renderAll();}
 function deleteItem(id){if(!confirm("Remove this piece from your closet?"))return;
-db.items=db.items.filter(function(i){return i.id!==id;});save();renderAll();}
+db.items=db.items.filter(function(i){return i.id!==id;});currentLook=currentLook.filter(function(i){return i.id!==id;});save();renderAll();}
 function itemCard(i){return '<div class="item'+(i.status==="laundry"?" laundry":"")+'"><b>'+(i.fav?"⭐ ":"")+esc(i.name)+"</b>"+
 '<span class="pill">'+esc(i.category)+"</span>"+(i.colour?'<span class="pill">'+esc(i.colour)+"</span>":"")+
 '<span class="pill">'+esc(i.occasion)+"</span>"+
@@ -135,20 +137,22 @@ var list=db.items.filter(function(i){return(!f||i.category===f)&&(!term||(i.name
 $("items").innerHTML=list.length?'<div class="grid">'+list.map(itemCard).join("")+"</div>"
 :'<div class="empty">Closet is empty. Add your jeans, shirts, t-shirts and shorts above.</div>';}
 
-function pick(cats,occasion){var pool=db.items.filter(function(i){return i.status==="clean"&&cats.indexOf(i.category)>=0;});
+function pick(cats,occasion,exclude){var pool=db.items.filter(function(i){return i.status==="clean"&&cats.indexOf(i.category)>=0&&(!exclude||exclude.indexOf(i.id)<0);});
 if(!pool.length)return null;
 var match=pool.filter(function(i){return i.occasion===occasion||i.occasion==="Everyday";});
 var src=match.length?match:pool;
 return src[Math.floor(Math.random()*src.length)];}
 function generateLook(){var occ=$("lookOccasion").value;
-var top=pick(["Shirts","T-Shirts","Formals","Ethnic","Gym","Outerwear"],occ);
-var bottom=pick(["Jeans","Shorts","Formals"],occ);
-var shoes=pick(["Shoes"],occ),acc=pick(["Accessories","Outerwear"],occ);
-currentLook=[top,bottom,shoes,acc].filter(Boolean);
+var chosen=[];
+function slot(cats){var i=pick(cats,occ,chosen);if(i)chosen.push(i.id);return i;}
+var top=slot(["Shirts","T-Shirts","Formals","Ethnic","Gym","Outerwear"]);
+var bottom=slot(["Jeans","Shorts","Formals"]);
+var shoes=slot(["Shoes"]),acc=slot(["Accessories","Outerwear"]);
+var slots=[["👕 Top",top],["👖 Bottom",bottom],["👟 Shoes",shoes],["🧢 Extra",acc]].filter(function(s){return s[1];});
+currentLook=slots.map(function(s){return s[1];});
 if(!currentLook.length){$("look").innerHTML='<div class="empty">Nothing clean to suggest yet — add clothes (or empty the laundry) first.</div>';return;}
-var labels=["👕 Top","👖 Bottom","👟 Shoes","🧢 Extra"];
-$("look").innerHTML='<div class="look" style="margin-top:14px">'+currentLook.map(function(i,idx){
-return labels[idx]+": <b>"+esc(i.name)+"</b>"+(i.colour?' <span class="meta">('+esc(i.colour)+")</span>":"");}).join("<br>")+"</div>"+
+$("look").innerHTML='<div class="look" style="margin-top:14px">'+slots.map(function(s){
+return s[0]+": <b>"+esc(s[1].name)+"</b>"+(s[1].colour?' <span class="meta">('+esc(s[1].colour)+")</span>":"");}).join("<br>")+"</div>"+
 '<button class="btn alt" onclick="generateLook()">🔀 Shuffle</button>'+
 '<button class="btn" onclick="saveLook()">Save outfit</button>'+
 '<button class="btn ghost" onclick="wearLook()">Wear today (→ laundry)</button>';}

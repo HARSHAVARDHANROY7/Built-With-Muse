@@ -61,13 +61,14 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 var DEFAULT_ROSTER=["Sujitha Ravoor","Mugi Jagadish","Abhinav Chunchu","Navyasree Kishore","Vulisetti Janaki Ramayyaa","Haripriya Kolukula","Royyy","Maruthi Varaprasad","Harikanth Bonda"];
 var KEY="team_secret_spinner_v1";
 var db=load();
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.roster)return d;}catch(e){}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.roster)&&Array.isArray(d.nextRoster))return{roster:d.roster,nextRoster:d.nextRoster,round:(d.round&&d.round.assignments&&d.round.codes&&d.round.spun)?d.round:null};}catch{}
 return{roster:DEFAULT_ROSTER.slice(),nextRoster:DEFAULT_ROSTER.slice(),round:null};}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function $(id){return document.getElementById(id);}
-function makeCode(){var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",c="";
-for(var i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c;}
+function makeCode(taken){var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",c;
+do{c="";for(var i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];}
+while(taken&&taken.indexOf(c)>=0);return c;}
 function shuffled(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
 var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function derange(names){for(var tries=0;tries<500;tries++){var s=shuffled(names);
@@ -80,13 +81,13 @@ var names=db.nextRoster.slice();
 if(names.length<2){alert("Need at least 2 people for a round.");return;}
 if(db.round&&!confirm("A round is already running. Setting up again wipes current pairings and codes. Continue?"))return;
 var receivers=derange(names),assignments={},codes={},spun={};
-names.forEach(function(n,i){assignments[n]=receivers[i];codes[n]=makeCode();});
+names.forEach(function(n,i){assignments[n]=receivers[i];codes[n]=makeCode(Object.keys(codes).map(function(k){return codes[k];}));});
 db.roster=names;db.round={assignments:assignments,codes:codes,spun:spun,started:Date.now()};
 save();render();alert("Round ready! Send each person only their own code, privately.");
 }
 function freshRound(){if(!confirm("Start a fresh round? This wipes current pairings, codes and spin history."))return;
 db.round=null;save();render();}
-function reissue(name){if(!db.round)return;db.round.codes[name]=makeCode();save();render();
+function reissue(name){if(!db.round)return;db.round.codes[name]=makeCode(Object.keys(db.round.codes).filter(function(k){return k!==name;}).map(function(k){return db.round.codes[k];}));save();render();
 alert("New code for "+name+": "+db.round.codes[name]+" (assignment unchanged)");}
 function addPerson(){var n=$("newName").value.trim();if(!n)return;
 if(db.nextRoster.indexOf(n)>=0){alert("Already on the list.");return;}
@@ -95,17 +96,20 @@ function removePerson(name){db.nextRoster=db.nextRoster.filter(function(n){retur
 function copyWaiting(){if(!db.round)return;
 var waiting=db.roster.filter(function(n){return !db.round.spun[n];});
 var text=waiting.length?"Still to spin: "+waiting.join(", "):"Everyone has spun 🎉";
-if(navigator.clipboard)navigator.clipboard.writeText(text);
-alert(text+(navigator.clipboard?"\n(copied)":""));}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(function(){alert(text+"\n(copied)");},
+function(){alert(text);});}else alert(text);}
 
+var spinning=false;
 function spin(){
+if(spinning)return;
 if(!db.round){alert("No round running yet. The organiser must set one up first.");return;}
 var who=$("who").value,code=$("code").value.trim().toUpperCase();
 if(db.round.codes[who]!==code){alert("That code doesn't match "+who+". Check your private code.");return;}
-var wheel=$("wheel"),names=db.roster,ticks=0;
+spinning=true;var wheel=$("wheel"),names=db.roster,ticks=0;
 wheel.style.transform="rotate("+(720+Math.floor(Math.random()*360))+"deg)";
 var iv=setInterval(function(){wheel.textContent=names[Math.floor(Math.random()*names.length)];
-if(++ticks>22){clearInterval(iv);wheel.textContent="🎉";reveal(who);}},100);
+if(++ticks>22){clearInterval(iv);spinning=false;wheel.textContent="🎉";reveal(who);}},100);
 }
 function reveal(who){
 db.round.spun[who]=db.round.spun[who]||Date.now();save();
@@ -131,8 +135,8 @@ if(!db.round){
 html+='<button class="btn" onclick="setupRound()">Set up round &amp; create codes</button>';
 }else{
 html+="<h4>Private codes — send each person only their own</h4>"+
-db.roster.map(function(n){return '<div class="rowline"><span>'+esc(n)+'</span><span><code>'+esc(db.round.codes[n])+
-'</code> <button class="btn small ghost" onclick="reissue(\''+esc(n).replace(/'/g,"\\'")+'\')">Reissue</button></span></div>';}).join("");
+db.roster.map(function(n,i){return '<div class="rowline"><span>'+esc(n)+'</span><span><code>'+esc(db.round.codes[n])+
+'</code> <button class="btn small ghost" onclick="reissue(db.roster['+i+'])">Reissue</button></span></div>';}).join("");
 var spun=db.roster.filter(function(n){return db.round.spun[n];});
 var waiting=db.roster.filter(function(n){return !db.round.spun[n];});
 html+="<h4>Who has spun this round ("+spun.length+"/"+db.roster.length+")</h4>"+
@@ -144,8 +148,8 @@ return esc(n)+" ("+new Date(db.round.spun[n]).toLocaleString()+")";}).join(", ")
 '<button class="btn danger" onclick="freshRound()">Start a fresh round (wipes pairings &amp; codes)</button>';
 }
 html+="<h4>Team for the next round</h4>"+
-db.nextRoster.map(function(n){return '<div class="rowline"><span>'+esc(n)+
-'</span><button class="btn small ghost" onclick="removePerson(\''+esc(n).replace(/'/g,"\\'")+'\')">Remove</button></div>';}).join("")+
+db.nextRoster.map(function(n,i){return '<div class="rowline"><span>'+esc(n)+
+'</span><button class="btn small ghost" onclick="removePerson(db.nextRoster['+i+'])">Remove</button></div>';}).join("")+
 '<label>Add person</label><input id="newName" placeholder="Full name">'+
 '<button class="btn alt" onclick="addPerson()">Add for next round</button>'+
 '<p class="meta">Roster changes apply when the next round is set up.</p>';

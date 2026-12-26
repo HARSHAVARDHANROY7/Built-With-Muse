@@ -20,4 +20,8 @@ Open `index.html` in any browser. No server, no internet, no dependencies. All d
 
 The Muse version of Shresth GATE by Royyy does AI solving from photo/voice/type, searches the uploaded PYQ/textbook/notes library, and syncs with the GATE Prep Tracker. This standalone file has no AI and no server — it is the offline companion for your own notes, formulas, mistakes and revision. Solutions and hints are what you write into it.
 
-Data is per-browser: clearing browser storage deletes it. There is no sync or backup.
+Data is per-browser: clearing browser storage deletes it. There is no sync or backup in this main copy.
+
+## Branch status
+
+A v2 (JSON export/import backup, revision grading, edit mode, Mistake DNA by type, drill fixes, MCQ/MSQ/NAT fields, formula flashcards) lives on branch `shresth-gate-v2` and is **not merged** — Royyyy approved it as "Done good"; merging awaits his say-so.

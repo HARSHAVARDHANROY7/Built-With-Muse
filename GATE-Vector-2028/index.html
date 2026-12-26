@@ -229,6 +229,9 @@ function loadState() {
   } catch {
     raw = {};
   }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
+  const validDate = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));
+  const rawSettings = raw.settings && typeof raw.settings === "object" ? raw.settings : {};
   return {
     done: raw.done && typeof raw.done === "object" ? raw.done : {},
     doneAt: raw.doneAt && typeof raw.doneAt === "object" ? raw.doneAt : {},
@@ -237,11 +240,10 @@ function loadState() {
     mocks: Array.isArray(raw.mocks) ? raw.mocks : [],
     errors: Array.isArray(raw.errors) ? raw.errors : [],
     settings: {
-      examDate: "2028-02-01",
-      startDate: "",
-      weeklyTarget: 20,
-      phase: "Phase 0 — Setup",
-      ...(raw.settings && typeof raw.settings === "object" ? raw.settings : {})
+      examDate: validDate(rawSettings.examDate) ? rawSettings.examDate : "2028-02-01",
+      startDate: validDate(rawSettings.startDate) ? rawSettings.startDate : "",
+      weeklyTarget: Math.min(100, Math.max(1, Number(rawSettings.weeklyTarget) || 20)),
+      phase: typeof rawSettings.phase === "string" && rawSettings.phase ? rawSettings.phase : "Phase 0 — Setup"
     }
   };
 }
@@ -523,7 +525,7 @@ $("exportBtn").onclick = () => {
   a.href = URL.createObjectURL(blob);
   a.download = `gate-prep-tracker-${localDateStr()}.json`;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
 $("importBtn").onclick = () => $("importFile").click();

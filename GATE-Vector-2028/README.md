@@ -9,10 +9,10 @@ GATE Mechanical Engineering 2028 preparation tracker for Harshavardhan Roy, buil
 - Daily study check-ins are paused until he asks to start them.
 
 ## Tracker features (Muse space: gate-prep-tracker)
-- 12 subjects and 82 topics seeded from the preparation structure
+- 12 subjects and 78 topics seeded from the preparation structure
 - Exam countdown and weekly pace against a 20-hour working-week target
 - Study-session logging with PYQ attempted/correct and accuracy
-- Tap-to-advance topic checklists
+- Topic checklists (tick topics as you finish them)
 - Spaced-revision due queue (1 day / 1 week / 1 month)
 - Subject/part/full mock recording with score-trend chart
 - Error log grouped by cause

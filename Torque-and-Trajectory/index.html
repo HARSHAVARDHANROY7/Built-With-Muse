@@ -26,7 +26,6 @@ html{scroll-behavior:smooth}
 body{margin:0;font-family:"Sora",system-ui,sans-serif;background:var(--paper);color:var(--text);line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 a{color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-.mono{font-family:"IBM Plex Mono",monospace}
 
 /* ---------- Hero ---------- */
 .hero{background:
@@ -296,7 +295,7 @@ details[open] summary::after{transform:rotate(180deg)}
 <body>
 <div id="progress" aria-hidden="true"></div>
 
-<header class="hero">
+<header class="hero" id="top">
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-ring" aria-hidden="true"></div>
   <div class="wrap">
@@ -307,14 +306,14 @@ details[open] summary::after{transform:rotate(180deg)}
       </div>
     </nav>
 
-    <div class="hero-grid" id="top">
+    <div class="hero-grid">
       <div>
         <p class="eyebrow hero-anim" style="--d:.05s"><span class="pulse-dot" aria-hidden="true"></span>Hyderabad, Telangana · India</p>
         <h1 class="hero-anim" style="--d:.16s">Harshavardhan<br><span class="surname">Roy</span></h1>
         <p class="role hero-anim" style="--d:.32s">Post-Market Surveillance Analyst &amp; Mechanical Engineer — where <em>product safety</em> meets engineering rigour.</p>
         <p class="lede hero-anim" style="--d:.46s">I work at HCLTech in post-market surveillance, supporting product quality, patient safety and regulatory compliance — backed by a mechanical engineering foundation in materials, manufacturing, testing and quality assurance.</p>
         <div class="cta-row hero-anim" style="--d:.6s">
-          <a class="btn btn-primary" href="https://www.linkedin.com/in/harshavardhanroy" target="_blank" rel="noopener">
+          <a class="btn btn-primary" href="https://www.linkedin.com/in/harshavardhanroy" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
             Connect on LinkedIn
           </a>
@@ -460,7 +459,7 @@ details[open] summary::after{transform:rotate(180deg)}
       <div class="contact reveal">
         <h2>Let's connect</h2>
         <p>Interested in medical device quality, post-market surveillance, regulatory affairs or engineering roles where safety and reliability matter? Find me on LinkedIn.</p>
-        <a class="btn btn-primary" href="https://www.linkedin.com/in/harshavardhanroy" target="_blank" rel="noopener">
+        <a class="btn btn-primary" href="https://www.linkedin.com/in/harshavardhanroy" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
           linkedin.com/in/harshavardhanroy
         </a>

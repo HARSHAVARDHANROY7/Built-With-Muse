@@ -8,7 +8,7 @@
 Warnings (style) never fail the build; real errors do. No dependencies
 beyond node/eslint, which the workflow installs pinned.
 """
-import json, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -35,6 +35,9 @@ class Structure(HTMLParser):
 
 def main():
     html_files = sorted(p for p in ROOT.glob("*/*.html"))
+    if not html_files:
+        print("ERROR: no app HTML files found — nothing was checked.")
+        return 1
     problems = 0
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".code-check-") as tmp:
         extracted = []
@@ -52,7 +55,10 @@ def main():
                 out = Path(tmp) / f"{p.parent.name}__{p.stem}.js"
                 out.write_text("\n".join(blocks)); extracted.append((p, out))
         if extracted:
-            cmd = ["npx", "--yes", "eslint@9.39.1", "--config", str(ROOT / "eslint.config.mjs"),
+            local = ROOT / "node_modules" / ".bin" / "eslint"
+            eslint = os.environ.get("ESLINT_BIN") or (str(local) if local.exists() else None)
+            cmd = ([eslint] if eslint else ["npx", "--yes", "eslint@9.39.1"]) + [
+                   "--config", str(ROOT / "eslint.config.mjs"),
                    "--format", "json"] + [str(o) for _, o in extracted]
             r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
             names = {o.name: str(p.relative_to(ROOT)) for p, o in extracted}
